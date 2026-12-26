@@ -283,8 +283,7 @@ fun AboutScreen(
                     icon = painterResource(R.drawable.license_vivi),
                     title = { Text(stringResource(R.string.license)) },
                     searchKey = R.string.license,
-                    onClick = { uriHandler.safeOpenUri(context, "https://github.com/yuvi46-official/SUYU/blob/main/LICENSE") },
-                    isExternalLink = true
+                    onClick = { navController.navigate("settings/about/license") }
                 ),
             )
         )

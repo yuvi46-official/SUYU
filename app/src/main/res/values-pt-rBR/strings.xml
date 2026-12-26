@@ -335,7 +335,6 @@
     <string name="done">Feito</string>
     <string name="audio_devices">Dispositivos de áudio</string>
     <string name="bluetooth_headphones">Fones de ouvido Bluetooth</string>
-    <string name="license">Licença GNU 3.0</string>
     <string name="standard_lyrics_blur">Borrão de letras padrão</string>
     <string name="listen_together_smart_resync">Resincronização de Rede Inteligente</string>
     <string name="listen_together_smart_resync_desc">Sincronizar automaticamente com o anfitrião após uma queda de conexão</string>

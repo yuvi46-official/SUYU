@@ -379,7 +379,6 @@
     <string name="done">完了</string>
     <string name="audio_devices">オーディオ機器</string>
     <string name="bluetooth_headphones">Bluetoothヘッドホン</string>
-    <string name="license">GNU General Public License v3.0</string>
     <string name="standard_lyrics_blur">標準の歌詞ぼかし</string>
     <string name="listen_together_smart_resync">スマートネットワーク再同期</string>
     <string name="listen_together_smart_resync_desc">接続が切断された後、ホストに自動的に追いつきます</string>

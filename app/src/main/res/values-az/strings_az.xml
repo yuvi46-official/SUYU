@@ -327,7 +327,6 @@
     <string name="done">Hazırdır</string>
     <string name="audio_devices">Audio cihazları</string>
     <string name="bluetooth_headphones">Bluetooth qulaqlıqları</string>
-    <string name="license">GNU Lisenziya 3.0</string>
     <string name="standard_lyrics_blur">Standart mahnı sözləri bulanıqlaşdırma</string>
     <string name="listen_together_smart_resync">Ağıllı Şəbəkə Resync</string>
     <string name="listen_together_smart_resync_desc">Avtomatikally catch up ilə host sonra bir bağlantı kəsilmə</string>

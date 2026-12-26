@@ -391,7 +391,6 @@
     <string name="done">Klart</string>
     <string name="audio_devices">Ljudenheter</string>
     <string name="bluetooth_headphones">Bluetooth‑hörlurar</string>
-    <string name="license">GNU‑licens 3.0</string>
     <string name="standard_lyrics_blur">Standard suddighet för låttext</string>
     <string name="listen_together_smart_resync">Smart nätverkssynk</string>
     <string name="listen_together_smart_resync_desc">Kom automatiskt ikapp värden efter en anslutningsförlust</string>

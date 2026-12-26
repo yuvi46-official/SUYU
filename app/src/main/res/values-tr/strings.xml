@@ -391,7 +391,6 @@
     <string name="done">Bitti</string>
     <string name="audio_devices">Ses cihazları</string>
     <string name="bluetooth_headphones">Bluetooth kulaklık</string>
-    <string name="license">GNU General Public License v3.0</string>
     <string name="standard_lyrics_blur">Standart şarkı sözü bulanıklığı</string>
     <string name="listen_together_smart_resync">Akıllı Ağ Yeniden Senkronizasyonu</string>
     <string name="listen_together_smart_resync_desc">Bağlantı koptuktan sonra otomatik olarak yayıncıya yetişir</string>

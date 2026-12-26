@@ -339,7 +339,6 @@
     <string name="done">Fine</string>
     <string name="audio_devices">Dispositivi audio</string>
     <string name="bluetooth_headphones">Cuffie Bluetooth</string>
-    <string name="license">Licenza GNU 3.0</string>
     <string name="standard_lyrics_blur">Sfocatura testi standard</string>
     <string name="listen_together_smart_resync">Risincronizzazione di rete intelligente</string>
     <string name="listen_together_smart_resync_desc">Riallinea automaticamente la riproduzione con l\'host dopo una caduta di connessione</string>
