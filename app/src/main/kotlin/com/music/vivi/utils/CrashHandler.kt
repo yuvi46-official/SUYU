@@ -62,7 +62,7 @@ class CrashHandler private constructor(
 
         return buildString {
             appendLine("==================================================")
-            appendLine("             VIVIMUSIC CRASH REPORT               ")
+            appendLine("             SUYU CRASH REPORT               ")
             appendLine("==================================================")
             appendLine("Timestamp: ${LocalDateTime.now()}")
             appendLine("Thread: ${thread.name} (ID: ${thread.id})")

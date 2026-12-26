@@ -107,11 +107,11 @@
     <string name="vivimusic_canvas_desc">Replaces static albom artwork in pleyer ilə bir looping animated video when one dır mövcuddur üçün cari mahnı</string>
     <string name="canvas_source">Canvas mənbə</string>
     <string name="canvas_source_auto">Avtomatik</string>
-    <string name="canvas_source_auto_desc">Tries Apple Musiqi first, then falls back -a ViviMusiqi və Tidal. Picks best match üçün cari mahnı avtomatik olaraq</string>
+    <string name="canvas_source_auto_desc">Tries Apple Musiqi first, then falls back -a SUYUMusiqi və Tidal. Picks best match üçün cari mahnı avtomatik olaraq</string>
     <string name="canvas_source_apple_music">Apple Musiqi</string>
     <string name="canvas_source_apple_music_desc">Uses Apple Musiqi’s animated visuals exclusively. Açıqly shows bir canvas if Apple Musiqi has one üçün playing mahnı</string>
-    <string name="canvas_source_vivimusic">ViviMusiqi</string>
-    <string name="canvas_source_vivimusic_desc">Uses ViviMusiqi curated canvas kitabxana exclusively. Açıqly shows bir canvas if one has been added üçün playing mahnı</string>
+    <string name="canvas_source_vivimusic">SUYUMusiqi</string>
+    <string name="canvas_source_vivimusic_desc">Uses SUYUMusiqi curated canvas kitabxana exclusively. Açıqly shows bir canvas if one has been added üçün playing mahnı</string>
     <string name="canvas_source_tidal">Tidal</string>
     <string name="canvas_source_tidal_desc">Uses Tidal’s animated visuals exclusively. Açıqly shows bir canvas if Tidal has one üçün playing mahnı</string>
     <string name="show_album_canvas">Göstər Albom Canvas</string>
@@ -429,7 +429,7 @@
     <string name="wrapped_ready_title">Sizin WRAPPED Dır READY!</string>
     <string name="wrapped_ready_subtitle">Vaxt -a see what siz loved bu il.</string>
     <string name="wrapped_thank_you">Thank siz üçün listening</string>
-    <string name="wrapped_special_thanks">Special thanks -a Vividh üçün creating SUYU</string>
+    <string name="wrapped_special_thanks">Special thanks to vivizzz007 for the original app</string>
     <string name="wrapped_close">Bağla wrapped</string>
     <string name="wrapped_playlist_title">Sizin %s Wrapped</string>
     <string name="wrapped_create_playlist">Pleylist yarat</string>
@@ -455,7 +455,7 @@
     <string name="import_error_title">Idxal et Xəta</string>
     <string name="error_title">Xəta</string>
     <string name="error_eq_apply_failed">Uğursuz -a apply EQ profile: %1$s</string>
-    <string name="vivi_equalizer">ViviEkvalayzer</string>
+    <string name="vivi_equalizer">SUYUEkvalayzer</string>
     <string name="vivi_equalizer_desc">Peşəkar səviyyəli akustik tənzimləmə və effektlər</string>
     <string name="eq_simple">Sadə</string>
     <string name="eq_advanced">Qabaqcıl</string>
@@ -480,7 +480,7 @@
     <string name="eq_preset_dirac_music">Dirac Musiqi</string>
     <string name="eq_preset_dirac_movie">Dirac Movie</string>
     <string name="eq_preset_dirac_game">Dirac Game</string>
-    <string name="eq_enable_title">ViviEkvalayzer</string>
+    <string name="eq_enable_title">SUYUEkvalayzer</string>
     <string name="eq_enable_summary">Toggle professional audio processing</string>
     <string name="eq_label_vivi">SUYU imzası</string>
     <string name="eq_label_dolby">Dolby Atmos</string>
@@ -805,14 +805,14 @@
     <string name="get_started">Başla</string>
     <string name="perm_required">Tələb olunur</string>
     <string name="perm_permissions">Icazələr</string>
-    <string name="perm_intro_text">Bunlar icazələr dır tələb olunur üçün ViviMusiqi -a function correctly. Zəhmət olmasa grant them -a proceed.</string>
+    <string name="perm_intro_text">Bunlar icazələr dır tələb olunur üçün SUYUMusiqi -a function correctly. Zəhmət olmasa grant them -a proceed.</string>
     <string name="perm_notif_title">Bildirişlər</string>
     <string name="perm_notif_desc">Know immediately when sizin musiqi dır playing və control it -dan bildiriş bar.</string>
     <string name="perm_install_title">Tətbiq Quraşdıration</string>
     <string name="perm_install_desc">Tələb olunur -a yüklə və quraşdır tətbiq updates seamlessly.</string>
     <string name="feat_discover">Kəşf et</string>
     <string name="feat_features">Funksiyalar</string>
-    <string name="feat_intro">Kəşf et everything ViviMusiqi has -a offer üçün sizin musiqi journey.</string>
+    <string name="feat_intro">Kəşf et everything SUYUMusiqi has -a offer üçün sizin musiqi journey.</string>
     <string name="feat_lyrics_title">Ağıllı Mahnı sözləri</string>
     <string name="feat_lyrics_desc">Enjoy synchronized, word-by-word mahnı sözləri üçün millions -ın mahnılar.</string>
     <string name="feat_download_title">Bağlıline Oxutback</string>
@@ -830,7 +830,7 @@
     <string name="welcome_update_status">Yeniləməd</string>
     <string name="welcome_update_intro">Ensuring siz have latest funksiyalar və təhlükəsizlik improvements.</string>
     <string name="welcome_checking_updates">Checking üçün updates…</string>
-    <string name="welcome_up_to_date">ViviMusiqi dır up -a tarix!</string>
+    <string name="welcome_up_to_date">SUYUMusiqi dır up -a tarix!</string>
     <string name="welcome_update_available">Yeni versiya dır mövcuddur: %s</string>
     <string name="welcome_everything_ready">Everything dır now up -a tarix</string>
     <string name="commits_title">Commit-lər</string>
@@ -928,7 +928,7 @@
     <string name="floating_navbar_desc">Göstər suspended centered navigation bar at bottom</string>
     <string name="enabled">Aktiv etd</string>
     <string name="disabled">Deaktivdir</string>
-    <string name="setting_up_vivimusic">Parametr up ViviMusiqi…</string>
+    <string name="setting_up_vivimusic">Parametr up SUYUMusiqi…</string>
     <string name="skip">Keç</string>
     <string name="data_saver">Data Yadda saxlar</string>
     <string name="data_saver_desc">Turns off canvas və arxa fon videolar, və loads aşağı-keyfiyyət şəkillər -a yadda saxla data və batareya</string>
@@ -940,7 +940,7 @@
     <string name="data_saver_high_quality_images">Yüksək-keyfiyyət şəkillər</string>
     <string name="tab_recommended">Tövsiyə olunur</string>
     <string name="tab_all_services">Hamısı services</string>
-    <string name="whats_new_title">What’s yeni in ViviMusiqi</string>
+    <string name="whats_new_title">What’s yeni in SUYUMusiqi</string>
     <string name="whats_new_desc">Discover yeni funksiyalar, UI improvements, və updates</string>
     <string name="account_sync_desc_off">Sign in -a sinxronlaşdır sizin YouTube Musiqi kitabxana, pleylistlər, və recommendations</string>
     <string name="settings_for_account">Parametrlər üçün hesab</string>

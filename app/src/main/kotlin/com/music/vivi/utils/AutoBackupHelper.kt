@@ -38,7 +38,7 @@ object AutoBackupHelper {
             val downloadsDir = android.os.Environment.getExternalStoragePublicDirectory(
                 android.os.Environment.DIRECTORY_DOWNLOADS
             )
-            File(downloadsDir, "vivimusic")
+            File(downloadsDir, "SUYU")
         }
         if (!dir.exists()) {
             dir.mkdirs()
@@ -87,13 +87,13 @@ object AutoBackupHelper {
                 }
             }
 
-            // Save the temp file to the final destination (public Download/vivimusic)
+            // Save the temp file to the final destination (public Download/SUYU)
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
                 val resolver = context.contentResolver
                 val contentValues = ContentValues().apply {
                     put(MediaStore.Downloads.DISPLAY_NAME, fileName)
                     put(MediaStore.Downloads.MIME_TYPE, "application/octet-stream")
-                    put(MediaStore.Downloads.RELATIVE_PATH, "Download/vivimusic")
+                    put(MediaStore.Downloads.RELATIVE_PATH, "Download/SUYU")
                 }
                 val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, contentValues)
                 if (uri != null) {
@@ -114,7 +114,7 @@ object AutoBackupHelper {
                 val downloadsDir = android.os.Environment.getExternalStoragePublicDirectory(
                     android.os.Environment.DIRECTORY_DOWNLOADS
                 )
-                val publicDir = File(downloadsDir, "vivimusic")
+                val publicDir = File(downloadsDir, "SUYU")
                 if (!publicDir.exists()) {
                     publicDir.mkdirs()
                 }
@@ -181,7 +181,7 @@ object AutoBackupHelper {
                     MediaStore.Downloads.DATA
                 )
                 val selection = "${MediaStore.Downloads.RELATIVE_PATH} LIKE ? OR ${MediaStore.Downloads.RELATIVE_PATH} = ?"
-                val selectionArgs = arrayOf("Download/vivimusic/%", "Download/vivimusic")
+                val selectionArgs = arrayOf("Download/SUYU/%", "Download/SUYU")
                 
                 context.contentResolver.query(
                     MediaStore.Downloads.EXTERNAL_CONTENT_URI,
@@ -207,7 +207,7 @@ object AutoBackupHelper {
                 val downloadsDir = android.os.Environment.getExternalStoragePublicDirectory(
                     android.os.Environment.DIRECTORY_DOWNLOADS
                 )
-                val publicDir = File(downloadsDir, "vivimusic")
+                val publicDir = File(downloadsDir, "SUYU")
                 if (publicDir.exists()) {
                     val files = publicDir.listFiles { file ->
                         file.isFile && file.name.startsWith("auto_backup_") && file.name.endsWith(".backup")

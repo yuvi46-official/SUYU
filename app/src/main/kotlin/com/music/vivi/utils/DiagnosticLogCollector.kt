@@ -110,7 +110,7 @@ object DiagnosticLogCollector {
             try {
                 val sb = StringBuilder()
                 sb.appendLine("==================================================")
-                sb.appendLine("       VIVIMUSIC REPAIR & DIAGNOSTIC REPORT       ")
+                sb.appendLine("       SUYU REPAIR & DIAGNOSTIC REPORT       ")
                 sb.appendLine("==================================================")
                 sb.appendLine("Timestamp: ${LocalDateTime.now()}")
                 sb.appendLine("App Version: ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
@@ -322,8 +322,8 @@ object DiagnosticLogCollector {
         content: String
     ): String? {
         val targetRelativePaths = listOf(
-            "Download/vivimusic/$subfolder",
-            "Download/vivimusic"
+            "Download/SUYU/$subfolder",
+            "Download/SUYU"
         )
         var savedPath: String? = null
 
@@ -357,8 +357,8 @@ object DiagnosticLogCollector {
         try {
             val downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
             val subDirs = listOf(
-                File(downloadsDir, "vivimusic/$subfolder"),
-                File(downloadsDir, "vivimusic")
+                File(downloadsDir, "SUYU/$subfolder"),
+                File(downloadsDir, "SUYU")
             )
             for (dir in subDirs) {
                 try {

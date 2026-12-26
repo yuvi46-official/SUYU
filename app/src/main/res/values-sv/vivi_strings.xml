@@ -121,7 +121,7 @@
     <string name="canvas_source_apple_music">Apple Music</string>
     <string name="canvas_source_apple_music_desc">Använder endast Apple Musics canvas</string>
     <string name="canvas_source_vivimusic">SUYU</string>
-    <string name="canvas_source_vivimusic_desc">Använder endast ViviMusics canvasbibliotek</string>
+    <string name="canvas_source_vivimusic_desc">Använder endast SUYUs canvasbibliotek</string>
     <string name="canvas_source_tidal">Tidal</string>
     <string name="canvas_source_tidal_desc">Använder endast Tidals canvas</string>
     <string name="show_album_canvas">Visa albumcanvas</string>
@@ -513,7 +513,7 @@
     <string name="wrapped_ready_title">DIN WRAPPED ÄR KLAR!</string>
     <string name="wrapped_ready_subtitle">Dags att se vad du älskade i år.</string>
     <string name="wrapped_thank_you">Tack för att du lyssnar</string>
-    <string name="wrapped_special_thanks">Särskilt tack till Vividh för att ha skapat SUYU</string>
+    <string name="wrapped_special_thanks">Special thanks to vivizzz007 for the original app</string>
     <string name="wrapped_close">Stäng Wrapped</string>
     <string name="wrapped_playlist_title">Din %s Wrapped</string>
     <string name="wrapped_create_playlist">Skapa spellista</string>
@@ -544,7 +544,7 @@
     <string name="error_eq_apply_failed">Kunde inte tillämpa EQ‑profil: %1$s</string>
 
     <!-- ViviEqualizer Strings -->
-    <string name="vivi_equalizer">ViviEqualizer</string>
+    <string name="vivi_equalizer">SUYUEqualizer</string>
     <string name="vivi_equalizer_desc">Pro‑klass akustisk tuning &amp; effekter</string>
     <string name="eq_simple">Enkel</string>
     <string name="eq_advanced">Avancerad</string>
@@ -569,7 +569,7 @@
     <string name="eq_preset_dirac_music">Dirac Music</string>
     <string name="eq_preset_dirac_movie">Dirac Movie</string>
     <string name="eq_preset_dirac_game">Dirac Game</string>
-    <string name="eq_enable_title">ViviEqualizer</string>
+    <string name="eq_enable_title">SUYUEqualizer</string>
     <string name="eq_enable_summary">Aktivera professionell ljudbearbetning</string>
     <string name="eq_label_vivi">SUYU‑signatur</string>
     <string name="eq_label_dolby">Dolby Atmos</string>

@@ -130,7 +130,7 @@ buildTypes {
     debug {
         applicationIdSuffix = ".debug"
         isDebuggable = true
-        signingConfig = signingConfigs.getByName("debug")
+        signingConfig = signingConfigs.getByName("persistentDebug")
         buildConfigField("String", "ARCHITECTURE", "\"debug\"")
     }
 }

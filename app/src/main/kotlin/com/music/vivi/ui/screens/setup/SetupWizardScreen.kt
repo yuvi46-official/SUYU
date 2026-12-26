@@ -1247,46 +1247,7 @@ fun SetupWizardScreen(
                                         },
                                         isExternalLink = true
                                     ),
-                                    Material3SettingsItem(
-                                        icon = painterResource(R.drawable.telegram),
-                                        title = {
-                                            Text(
-                                                text = stringResource(R.string.telegram_channel),
-                                                fontWeight = FontWeight.Bold,
-                                                fontFamily = GoogleSansFlex
-                                            )
-                                        },
-                                        description = {
-                                            Text(
-                                                text = stringResource(R.string.setup_community_telegram_desc),
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
-                                        },
-                                        onClick = {
-                                            uriHandler.safeOpenUri(context, "https://t.me/vivimusicapp")
-                                        },
-                                        isExternalLink = true
-                                    ),
-                                    Material3SettingsItem(
-                                        icon = painterResource(R.drawable.web_link),
-                                        title = {
-                                            Text(
-                                                text = stringResource(R.string.website),
-                                                fontWeight = FontWeight.Bold,
-                                                fontFamily = GoogleSansFlex
-                                            )
-                                        },
-                                        description = {
-                                            Text(
-                                                text = stringResource(R.string.setup_community_website_desc),
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
-                                        },
-                                        onClick = {
-                                            uriHandler.safeOpenUri(context, "https://vivimusic.mkmdevilmi.workers.dev/")
-                                        },
-                                        isExternalLink = true
-                                    )
+
                                 )
                             )
 

@@ -311,7 +311,7 @@
     <string name="wrapped_ready_title">SEU EMBRULHO ESTÁ PRONTO!</string>
     <string name="wrapped_ready_subtitle">Hora de checar o que você amou esse ano.</string>
     <string name="wrapped_thank_you">Obrigado por ouvir</string>
-    <string name="wrapped_special_thanks">Agradecimentos especiais ao MO Agamy por criar o SUYU</string>
+    <string name="wrapped_special_thanks">Special thanks to vivizzz007 for the original app</string>
     <string name="wrapped_close">Feche o embrulho</string>
     <string name="wrapped_playlist_title">Seu %s Embrulhado</string>
     <string name="wrapped_create_playlist">Criar lista de reprodução</string>
@@ -714,7 +714,7 @@
     <string name="apple_music_lyrics_blur_desc">Aplicar o borrão nas linhas de letras inativas para um efeito de foco premium</string>
     <string name="lyrics_v2_fluid">Letra V2 (Fluida)</string>
     <string name="lyrics_animation_metro">MetroLyrics</string>
-    <string name="vivi_equalizer">ViviEqualizer</string>
+    <string name="vivi_equalizer">SUYUEqualizer</string>
     <string name="vivi_equalizer_desc">Afinação e efeitos acústicos pró-grau</string>
     <string name="eq_simple">Simples</string>
     <string name="eq_advanced">Avançado</string>
@@ -739,7 +739,7 @@
     <string name="eq_preset_dirac_music">Dirac Music</string>
     <string name="eq_preset_dirac_movie">Filme Dirac</string>
     <string name="eq_preset_dirac_game">Jogo Dirac</string>
-    <string name="eq_enable_title">ViviEqualizer</string>
+    <string name="eq_enable_title">SUYUEqualizer</string>
     <string name="eq_enable_summary">Alternar o processamento de áudio profissional</string>
     <string name="eq_label_vivi">Assinatura SUYU</string>
     <string name="eq_label_dolby">Dolby Atmos</string>

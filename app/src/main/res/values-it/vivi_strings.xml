@@ -310,7 +310,7 @@
     <string name="wrapped_ready_title">LE TUE STATISTICHE D\'ASCOLTO SONO PRONTE!</string>
     <string name="wrapped_ready_subtitle">È l\'ora di vedere cosa hai amato quest\'anno.</string>
     <string name="wrapped_thank_you">Grazie per aver ascoltato</string>
-    <string name="wrapped_special_thanks">"Un ringraziamento speciale a MO Agami (https://github.com/mostafaalagamy) per aver creato SUYU"</string>
+    <string name="wrapped_special_thanks">Special thanks to vivizzz007 for the original app</string>
     <string name="wrapped_close">Chiudi wrapped</string>
     <string name="wrapped_playlist_title">Il tuo Wrapped %s</string>
     <string name="wrapped_create_playlist">Crea playlist</string>
@@ -747,7 +747,7 @@
     <string name="apple_music_lyrics_blur_desc">Applica la sfocatura alle righe del testo inattive per un effetto focus di qualità</string>
     <string name="lyrics_v2_fluid">Testi V2 (Fluido)</string>
     <string name="lyrics_animation_metro">MetroLyrics</string>
-    <string name="vivi_equalizer">ViviEqualizer</string>
+    <string name="vivi_equalizer">SUYUEqualizer</string>
     <string name="vivi_equalizer_desc">Regolazione acustica ed effetti di livello professionale</string>
     <string name="eq_simple">Semplice</string>
     <string name="eq_advanced">Avanzato</string>
@@ -772,7 +772,7 @@
     <string name="eq_preset_dirac_music">Dirac Musica</string>
     <string name="eq_preset_dirac_movie">Dirac Film</string>
     <string name="eq_preset_dirac_game">Dirac Giochi</string>
-    <string name="eq_enable_title">ViviEqualizer</string>
+    <string name="eq_enable_title">SUYUEqualizer</string>
     <string name="eq_enable_summary">Attiva l\'elaborazione audio professionale</string>
     <string name="eq_label_vivi">Firma SUYU</string>
     <string name="eq_label_dolby">Dolby Atmos</string>
