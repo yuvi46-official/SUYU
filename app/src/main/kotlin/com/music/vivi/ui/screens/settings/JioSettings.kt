@@ -179,6 +179,13 @@ fun JioSettings(
             )
         }
 
+        Text(
+            text = "JioSaavn (via vivimusic)",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 16.dp)
+        )
+
         Spacer(modifier = Modifier.height(36.dp))
     }
 
