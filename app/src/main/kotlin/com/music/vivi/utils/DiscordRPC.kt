@@ -62,7 +62,7 @@ class DiscordRPC(
                 button2Text.ifEmpty { "Visit SUYU" },
                 song
             )
-            buttonsList.add(resolvedText to "https://github.com/yuvi46-official/vivi-music")
+            buttonsList.add(resolvedText to "https://github.com/yuvi46-official/SUYU")
         }
 
         val type = when (activityType) {

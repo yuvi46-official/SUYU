@@ -158,7 +158,7 @@ fun AboutScreen(
                 },
                 trailingContent = {
                     androidx.compose.material3.IconButton(
-                        onClick = { uriHandler.safeOpenUri(context, "https://github.com/yuvi46-official/vivi-music") },
+                        onClick = { uriHandler.safeOpenUri(context, "https://github.com/yuvi46-official/SUYU") },
                         colors = IconButtonDefaults.iconButtonColors(
                             containerColor = MaterialTheme.colorScheme.primaryContainer
                         )
@@ -283,7 +283,7 @@ fun AboutScreen(
                     icon = painterResource(R.drawable.license_vivi),
                     title = { Text(stringResource(R.string.license)) },
                     searchKey = R.string.license,
-                    onClick = { uriHandler.safeOpenUri(context, "https://github.com/yuvi46-official/vivi-music/blob/main/LICENSE") },
+                    onClick = { uriHandler.safeOpenUri(context, "https://github.com/yuvi46-official/SUYU/blob/main/LICENSE") },
                     isExternalLink = true
                 ),
             )

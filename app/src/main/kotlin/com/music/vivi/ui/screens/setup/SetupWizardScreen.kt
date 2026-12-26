@@ -230,7 +230,7 @@ fun SetupWizardScreen(
             loadPrivacyFailed = false
             withContext(Dispatchers.IO) {
                 try {
-                    val url = URL("https://raw.githubusercontent.com/vivizzz007/vivi-music/main/docs/privacy/PRIVACY.md")
+                    val url = URL("https://raw.githubusercontent.com/yuvi46-official/SUYU/main/docs/privacy/PRIVACY.md")
                     val fetched = url.openStream().bufferedReader().use { it.readText() }
                     if (fetched.isNotBlank()) {
                         privacyText = fetched
@@ -1243,7 +1243,7 @@ fun SetupWizardScreen(
                                             )
                                         },
                                         onClick = {
-                                            uriHandler.safeOpenUri(context, "https://github.com/yuvi46-official/vivi-music")
+                                            uriHandler.safeOpenUri(context, "https://github.com/yuvi46-official/SUYU")
                                         },
                                         isExternalLink = true
                                     ),

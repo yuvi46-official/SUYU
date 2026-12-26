@@ -71,7 +71,7 @@ object AiModelCatalog {
                 val requestBuilder = Request.Builder().url(url).get()
                 if (provider == "OpenRouter") {
                     requestBuilder
-                        .addHeader("HTTP-Referer", "https://github.com/vivizzz007/vivi-music")
+                        .addHeader("HTTP-Referer", "https://github.com/yuvi46-official/SUYU")
                         .addHeader("X-Title", "vivimusic")
                 }
                 if (trimmedKey.isNotEmpty()) {

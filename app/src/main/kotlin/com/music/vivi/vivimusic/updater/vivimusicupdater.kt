@@ -312,7 +312,7 @@ fun UpdateScreen(navController: NavHostController) {
                                                 }
                                             } else {
                                                 val targetApkName = if (BuildConfig.FLAVOR.contains("foss", ignoreCase = true)) "izzydroid-universal-foss-release.apk" else "vivi.apk"
-                                                val urlToDownload = currentStatus.apkUrl ?: "https://github.com/vivizzz007/vivi-music/releases/download/${currentStatus.version}/$targetApkName"
+                                                val urlToDownload = currentStatus.apkUrl ?: "https://github.com/yuvi46-official/SUYU/releases/download/${currentStatus.version}/$targetApkName"
                                                 
                                                 if (BuildConfig.FLAVOR.contains("foss", ignoreCase = true)) {
                                                     val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse(urlToDownload))
@@ -802,7 +802,7 @@ suspend fun checkForUpdate(
     if (System.currentTimeMillis() > 0) return
     withContext(Dispatchers.IO) {
         try {
-            val json = fetchText("https://api.github.com/repos/vivizzz007/vivi-music/releases")
+            val json = fetchText("https://api.github.com/repos/yuvi46-official/SUYU/releases")
             val releases = JSONArray(json)
             
             val currentVersion = BuildConfig.VERSION_NAME
@@ -873,7 +873,7 @@ suspend fun checkForUpdate(
                     var imageUrl: String? = null
                     try {
                         val changelogJson = fetchText(
-                            "https://github.com/vivizzz007/vivi-music/releases/download/$tagWithPrefix/changelog.json?t=${System.currentTimeMillis()}"
+                            "https://github.com/yuvi46-official/SUYU/releases/download/$tagWithPrefix/changelog.json?t=${System.currentTimeMillis()}"
                         )
                         val changelogData = JSONObject(changelogJson)
 

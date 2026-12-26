@@ -112,7 +112,7 @@ fun SettingsDropdownMenu(
                 ExpressiveConnectedButtonItem(
                     onClick = {
                         gitHubViewModel.toggleStar(context) {
-                            uriHandler.openUri("https://github.com/yuvi46-official/vivi-music")
+                            uriHandler.openUri("https://github.com/yuvi46-official/SUYU")
                         }
                     },
                 ) {
@@ -162,7 +162,7 @@ fun SettingsDropdownMenu(
                         } else {
                             "vivi.apk"
                         }
-                        val shareUrl = "https://github.com/yuvi46-official/vivi-music/releases/latest/download/$targetApkName"
+                        val shareUrl = "https://github.com/yuvi46-official/SUYU/releases/latest/download/$targetApkName"
                         val sendIntent = Intent(Intent.ACTION_SEND).apply {
                             putExtra(Intent.EXTRA_TEXT, shareUrl)
                             type = "text/plain"
