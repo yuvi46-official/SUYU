@@ -718,7 +718,7 @@ class MainActivity : ComponentActivity() {
                 val (slimNav) = rememberPreference(SlimNavBarKey, defaultValue = false)
                 val (floatingNav) = rememberPreference(FloatingNavBarKey, defaultValue = false)
                 val (listenTogetherInTopBarPref) = rememberPreference(ListenTogetherInTopBarKey, defaultValue = true)
-                val listenTogetherInTopBar = listenTogetherInTopBarPref && !floatingNav
+                val listenTogetherInTopBar = false
                 val navigationItems = remember(listenTogetherInTopBar) {
                     if (listenTogetherInTopBar) {
                         Screens.MainScreens.filter { it != Screens.ListenTogether }

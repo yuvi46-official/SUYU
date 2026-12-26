@@ -99,7 +99,6 @@ internal val settingsSearchItems: List<SettingSearchItem> = listOf(
     SettingSearchItem(R.string.slim_navbar, R.string.appearance, "settings/appearance", R.drawable.palette),
     SettingSearchItem(R.string.floating_navbar, R.string.appearance, "settings/appearance", R.drawable.palette),
     SettingSearchItem(R.string.frosted_navbar, R.string.appearance, "settings/appearance", R.drawable.palette, "blur"),
-    SettingSearchItem(R.string.listen_together_in_top_bar, R.string.appearance, "settings/appearance", R.drawable.palette),
     SettingSearchItem(R.string.grid_cell_size, R.string.appearance, "settings/appearance", R.drawable.palette),
     SettingSearchItem(R.string.display_density, R.string.appearance, "settings/appearance", R.drawable.palette),
     SettingSearchItem(R.string.enable_landscape_scaling, R.string.appearance, "settings/appearance", R.drawable.palette),
@@ -159,14 +158,6 @@ internal val settingsSearchItems: List<SettingSearchItem> = listOf(
     SettingSearchItem(R.string.keep_screen_on_when_player_is_expanded, R.string.player_and_audio, "settings/player", R.drawable.earbud_case),
 
     // Listen Together
-    SettingSearchItem(R.string.listen_together, null, "listen_together_from_topbar", R.drawable.group),
-    SettingSearchItem(R.string.listen_together_username, R.string.listen_together, "listen_together_from_topbar", R.drawable.group),
-    SettingSearchItem(R.string.listen_together_server_url, R.string.listen_together, "listen_together_from_topbar", R.drawable.group),
-    SettingSearchItem(R.string.listen_together_blocked_users, R.string.listen_together, "listen_together_from_topbar", R.drawable.group),
-    SettingSearchItem(R.string.listen_together_auto_approval, R.string.listen_together, "listen_together_from_topbar", R.drawable.group),
-    SettingSearchItem(R.string.listen_together_sync_volume, R.string.listen_together, "listen_together_from_topbar", R.drawable.group),
-    SettingSearchItem(R.string.listen_together_smart_resync, R.string.listen_together, "listen_together_from_topbar", R.drawable.group),
-    SettingSearchItem(R.string.listen_together_view_logs, R.string.listen_together, "listen_together_from_topbar", R.drawable.group),
 
     // Content
     SettingSearchItem(R.string.content, null, "settings/content", R.drawable.language),
