@@ -232,12 +232,6 @@ fun AboutScreen(
                     },
                     onClick = { uriHandler.safeOpenUri(context, "https://github.com/yuvi46-official") },
                     isExternalLink = true
-                ),
-                Material3SettingsItem(
-                    icon = painterResource(R.drawable.info),
-                    title = { Text("Based on VIVI Music by vivizzz007 (GPL-3.0)") },
-                    onClick = { uriHandler.safeOpenUri(context, "https://github.com/vivizzz007/vivi-music") },
-                    isExternalLink = true
                 )
             )
         )
@@ -289,7 +283,7 @@ fun AboutScreen(
                     icon = painterResource(R.drawable.license_vivi),
                     title = { Text(stringResource(R.string.license)) },
                     searchKey = R.string.license,
-                    onClick = { uriHandler.safeOpenUri(context, "https://github.com/vivizzz007/vivi-music/blob/main/LICENSE") },
+                    onClick = { uriHandler.safeOpenUri(context, "https://github.com/yuvi46-official/vivi-music/blob/main/LICENSE") },
                     isExternalLink = true
                 ),
             )

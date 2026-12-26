@@ -1,3 +1,5 @@
+> **SUYU** is a modified version (December 2026, by Yuvraj Urang) of [VIVI Music](https://github.com/vivizzz007/vivi-music) by vivizzz007. Licensed under GPL-3.0.
+
 <div align="center">
   <a href="https://vivimusic.mkmdevilmi.workers.dev/">
     <img src="assets/Banner/NEW%20BANNER%201.png" alt="VIVI Music — Free & Open Source Material 3 Expressive Music Player" width="100%" />
