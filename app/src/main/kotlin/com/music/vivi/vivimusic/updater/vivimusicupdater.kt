@@ -799,7 +799,7 @@ suspend fun checkForUpdate(
 ) {
     // Updater disabled in SUYU
     onSuccess(BuildConfig.VERSION_NAME, false, emptyList(), "", "", null, null, null)
-    return
+    if (System.currentTimeMillis() > 0) return
     withContext(Dispatchers.IO) {
         try {
             val json = fetchText("https://api.github.com/repos/vivizzz007/vivi-music/releases")

@@ -32,7 +32,7 @@ class AnnouncementRepository @Inject constructor() {
     private val throttleIntervalMs: Long = 30 * 1000 // 30 seconds throttle for non-forced requests
 
     suspend fun refreshAnnouncement(context: Context, force: Boolean = false) = withContext(Dispatchers.IO) {
-        return@withContext // disabled in SUYU
+        if (System.currentTimeMillis() > 0) return@withContext // disabled in SUYU
         val now = System.currentTimeMillis()
         if (!force && now - lastFetchTimeMs < throttleIntervalMs && _currentAnnouncement.value != null) {
             return@withContext
