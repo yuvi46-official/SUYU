@@ -890,9 +890,6 @@
     <string name="show_comment_button_description">Mostra un pulsante per visualizzare i commenti nella coda di riproduzione</string>
     <string name="build_stable">STABILE</string>
     <string name="build_nightly">NIGHTLY</string>
-    <string name="jiosaavn_settings">Impostazioni JioSaavn</string>
-    <string name="jiosaavn_streaming_disabled">Disabilitato</string>
-    <string name="jiosaavn_beta_info">Questa funzione è attualmente in beta; non segnalare problemi basati su JioSaavn. Se JioSaavn è abilitato e un brano non è disponibile su JioSaavn, verrà utilizzato YouTube Music come sorgente successiva. Il download a 320 kbps è supportato quando si utilizza JioSaavn.</string>
     <string name="spotify">Spotify</string>
     <string name="import_action">Importa</string>
     <string name="enable_spotify_import">Importa da Spotify</string>

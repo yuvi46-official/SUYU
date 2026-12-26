@@ -288,7 +288,6 @@ dependencies {
     implementation(project(":Motionartwork"))
     implementation(project(":shazamkit"))
     implementation(project(":artistvideo"))
-    implementation(project(":jiosaavn"))
     implementation(project(":spotify"))
     implementation(project(":lyricsProvider"))
 

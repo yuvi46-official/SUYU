@@ -857,9 +857,6 @@
     <string name="show_comment_button_description">Mostrar um botão para ver os comentários na fila do tocador</string>
     <string name="build_stable">ESQUAL</string>
     <string name="build_nightly">NOITE</string>
-    <string name="jiosaavn_settings">Configuração do JioSaavn</string>
-    <string name="jiosaavn_streaming_disabled">Desabilitado</string>
-    <string name="jiosaavn_beta_info">Isto está atualmente em beta, não relate as coisas com base em JioSaavn. Se JioSaavn estiver habilitado e uma música não estiver disponível em JioSaavn, ela usará YouTube Music como a próxima fonte. Baixar a 320 kbps também é suportado ao usar o JioSaavn.</string>
     <string name="spotify">Spotify</string>
     <string name="import_action">Importar</string>
     <string name="enable_spotify_import">Importar o Spotify</string>

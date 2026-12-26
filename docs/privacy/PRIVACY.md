@@ -29,7 +29,6 @@ When using SUYU, your device communicates with external endpoints strictly to pr
 - **App Updates**: If "Automatic update check" is enabled, the app checks the public GitHub Releases API to notify you of newer versions.
 - **Optional Integrations**:
   - **SponsorBlock**: If enabled, connects to the community SponsorBlock API to skip non-music segments.
-  - **JioSaavn**: If enabled, streams audio and retrieves metadata directly from JioSaavn endpoints.
   - **Discord RPC**: If enabled, broadcasts current playing track metadata to your local Discord client.
 
 None of these requests transmit your personal identifying information to SUYU developers.

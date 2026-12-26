@@ -33,7 +33,6 @@ include(":lastfm")
 include(":shazamkit")
 include(":artistvideo")
 include(":Motionartwork")
-include(":jiosaavn")
 include(":spotify")
 include(":lyricsProvider")
 

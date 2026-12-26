@@ -44,10 +44,7 @@ import com.music.vivi.constants.AudioOffload
 import com.music.vivi.constants.AudioTrackPlaybackParamsKey
 import com.music.vivi.constants.AudioQuality
 import com.music.vivi.constants.AudioQualityKey
-import com.music.vivi.constants.EnableSaavnStreamingKey
 import com.music.vivi.constants.EnableVideoStreamingKey
-import com.music.vivi.constants.SaavnAudioQuality
-import com.music.vivi.constants.SaavnAudioQualityKey
 import com.music.vivi.constants.VideoQuality
 import com.music.vivi.constants.VideoQualityKey
 import com.music.vivi.constants.AutoDownloadOnLikeKey
@@ -217,14 +214,6 @@ fun PlayerSettings(
         HistoryDuration,
         defaultValue = 30f
     )
-    val (saavnEnabled, _) = rememberPreference(
-        EnableSaavnStreamingKey,
-        defaultValue = false
-    )
-    val (saavnQuality, _) = rememberEnumPreference(
-        SaavnAudioQualityKey,
-        defaultValue = SaavnAudioQuality.QUALITY_320
-    )
     val (videoStreamingEnabled, _) = rememberPreference(
         EnableVideoStreamingKey,
         defaultValue = true
@@ -359,22 +348,6 @@ fun PlayerSettings(
                         )
                     },
                     onClick = { showAudioQualityDialog = true }
-                ))
-                // JioSaavn settings navigation
-                add(Material3SettingsItem(
-                    icon = painterResource(R.drawable.graphic_eq),
-                    title = { Text(stringResource(R.string.jiosaavn_settings)) },
-                    searchKey = R.string.jiosaavn_settings,
-                    description = {
-                        Text(
-                            if (saavnEnabled) {
-                                saavnQuality.toLabel()
-                            } else {
-                                stringResource(R.string.jiosaavn_streaming_disabled)
-                            }
-                        )
-                    },
-                    onClick = { navController.navigate("settings/player/jio") }
                 ))
                 // Video quality settings navigation
                 add(Material3SettingsItem(

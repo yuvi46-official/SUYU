@@ -343,11 +343,7 @@
     <string name="standard_lyrics_blur">Sfocatura testi standard</string>
     <string name="listen_together_smart_resync">Risincronizzazione di rete intelligente</string>
     <string name="listen_together_smart_resync_desc">Riallinea automaticamente la riproduzione con l\'host dopo una caduta di connessione</string>
-    <string name="enable_saavn_streaming">Abilita streaming JioSaavn</string>
-    <string name="enable_saavn_streaming_desc">Riproduci l\'audio da JioSaavn anziché da YouTube Music (ritorna a YT se non disponibile)</string>
-    <string name="saavn_audio_quality">Qualità audio JioSaavn</string>
     <string name="retry_stream">Riprova stream</string>
-    <string name="retry_stream_desc_saavn">Recupera di nuovo da JioSaavn a 320 kbps</string>
     <string name="retry_stream_desc_yt">Recupera di nuovo da YouTube Music</string>
     <string name="search_prompt_whats_on_mind">A cosa stai pensando?</string>
     <string name="search_prompt_todays_pick">Qual è la scelta di oggi?</string>

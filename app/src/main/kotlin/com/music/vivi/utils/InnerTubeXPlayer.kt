@@ -423,7 +423,6 @@ object InnerTubeXPlayer {
         val requireBoundedRange: Boolean,
         val rangeChunkSizeBytes: Long,
         val useRangeChunks: Boolean,
-        val isSaavnStream: Boolean = false,
     )
 
     private data class ExtractionBundle(

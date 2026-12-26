@@ -26,9 +26,6 @@ import com.music.innertube.models.YouTubeClient.Companion.WEB_CREATOR
 import com.music.innertube.models.YouTubeClient.Companion.WEB_REMIX
 import com.music.innertube.models.response.PlayerResponse
 import com.music.vivi.constants.AudioQuality
-import com.music.vivi.constants.EnableSaavnStreamingKey
-import com.music.vivi.constants.SaavnAudioQuality
-import com.music.vivi.constants.SaavnAudioQualityKey
 import com.music.vivi.utils.cipher.CipherDeobfuscator
 import com.music.vivi.utils.sabr.EjsNTransformSolver
 import com.music.vivi.utils.PlaybackLogLevel
@@ -38,9 +35,6 @@ import com.music.innertube.models.WatchEndpoint
 import com.music.innertube.models.YouTubeClient.Companion.VISIONOS
 import com.music.innertube.strategy.ContentAwareFallbackStrategy
 import com.music.innertube.strategy.ContentHints
-import com.music.jiosaavn.SaavnService
-import com.music.jiosaavn.cache.SaavnCache
-import com.music.jiosaavn.matcher.SaavnMatcher
 import com.music.vivi.di.DatabaseEntryPoint
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.flow.firstOrNull
@@ -134,174 +128,6 @@ object YTPlayerUtils {
         context: android.content.Context? = null,
         contentHints: ContentHints = ContentHints(),
     ): Result<InnerTubeXPlayer.PlaybackData> {
-        // ── JioSaavn intercept ───────────────────────────────────────────────
-        // If the user has enabled JioSaavn streaming, try to resolve the stream
-        // URL from JioSaavn first. We fall through to YouTube on ANY failure so
-        // the user always hears audio.
-        if (context != null) {
-            val saavnEnabled = context.dataStore.get(EnableSaavnStreamingKey, false)
-            if (saavnEnabled) {
-                Timber.tag(TAG).d("JioSaavn streaming enabled — trying Saavn for videoId=$videoId")
-                val saavnResult = runCatching {
-                    val qualityKey = context.dataStore.get(SaavnAudioQualityKey, SaavnAudioQuality.QUALITY_320.name)
-                    val quality = runCatching { SaavnAudioQuality.valueOf(qualityKey) }
-                        .getOrDefault(SaavnAudioQuality.QUALITY_320)
-
-                    coroutineScope {
-                        // Launch YouTube player metadata fetch concurrently for history/scrobbling
-                        val metaDeferred = async {
-                            playerResponseForMetadata(videoId, playlistId).getOrNull()
-                        }
-
-                        // 1. Fast Cache Check: If this videoId was already matched in-memory, reuse it (< 5ms)
-                        var bestSong: com.music.jiosaavn.models.SaavnSong? = SaavnCache.getMatchedSong(videoId)
-
-                        // 2. Fast local database lookup: Try reading track info locally in < 2ms
-                        val database = runCatching {
-                            val appContext = context.applicationContext ?: context
-                            EntryPointAccessors.fromApplication(appContext, DatabaseEntryPoint::class.java).database()
-                        }.getOrNull()
-
-                        val localSong = runCatching { database?.song(videoId)?.firstOrNull() }.getOrNull()
-
-                        if (bestSong == null) {
-                            val title = localSong?.song?.title
-                                ?.takeIf { it.isNotBlank() }
-                                ?: metaDeferred.await()?.videoDetails?.title.orEmpty()
-
-                            val artistNames: List<String> = if (!localSong?.artists.isNullOrEmpty()) {
-                                localSong!!.artists.map { it.name }
-                            } else {
-                                listOf(metaDeferred.await()?.videoDetails?.author.orEmpty()).filter { it.isNotBlank() }
-                            }
-
-                            if (title.isBlank()) return@coroutineScope null
-
-                            val expectedDuration = localSong?.song?.duration
-                                ?: metaDeferred.await()?.videoDetails?.lengthSeconds?.toIntOrNull()
-                            val albumName = localSong?.album?.title.orEmpty()
-                            val wantedExplicit = localSong?.song?.explicit
-
-                            val target = SaavnMatcher.Target(
-                                title = title,
-                                artist = artistNames.joinToString(", "),
-                                durationSec = expectedDuration,
-                                album = albumName.ifBlank { null },
-                                isExplicit = wantedExplicit,
-                                isVideo = false,
-                            )
-
-                            val queries = SaavnMatcher.queries(target)
-                            Timber.tag(TAG).d("Saavn: generated queries for \"$title\": $queries")
-
-                            for (query in queries) {
-                                val rawSongs = SaavnService.searchSongs(query).getOrNull()
-                                if (!rawSongs.isNullOrEmpty()) {
-                                    val matched = SaavnMatcher.best(rawSongs, target)
-                                    if (matched != null) {
-                                        bestSong = matched
-                                        Timber.tag(TAG).d("Saavn: query \"$query\" matched: \"${matched.name}\" by ${matched.artists.primary.joinToString { it.name }} (id=${matched.id})")
-                                        break
-                                    }
-                                }
-                            }
-
-                            if (bestSong != null) {
-                                SaavnCache.putMatchedSong(videoId, bestSong)
-                            }
-                        }
-
-                        if (bestSong == null) {
-                            Timber.tag(TAG).d("Saavn: no matching candidate found — falling back to YT")
-                            return@coroutineScope null
-                        }
-
-                        Timber.tag(TAG).i("Saavn: matched \"${bestSong.name}\" (id=${bestSong.id})")
-
-                        // Step 3: Resolve stream URL (check cache first)
-                        var streamUrl = SaavnCache.getStreamUrl(bestSong.id, quality.toApiValue())
-                        if (streamUrl.isNullOrBlank()) {
-                            streamUrl = SaavnService.selectBestUrl(bestSong.downloadUrl, quality.toApiValue())
-                            if (streamUrl.isNullOrBlank()) {
-                                streamUrl = SaavnService.getBestStreamUrl(bestSong.id, quality.toApiValue())
-                            }
-                            if (!streamUrl.isNullOrBlank()) {
-                                SaavnCache.putStreamUrl(bestSong.id, quality.toApiValue(), streamUrl)
-                            }
-                        }
-
-                        if (streamUrl.isNullOrBlank()) {
-                            Timber.tag(TAG).d("Saavn: no stream URL for songId=${bestSong.id} — falling back to YT")
-                            return@coroutineScope null
-                        }
-
-                        // Step 4: Calculate instantaneous content length without blocking HTTP ping
-                        val bitrateBps = when (quality) {
-                            SaavnAudioQuality.QUALITY_320 -> 320_000
-                            SaavnAudioQuality.QUALITY_160 -> 160_000
-                            SaavnAudioQuality.QUALITY_96  -> 96_000
-                        }
-                        val durSec = localSong?.song?.duration ?: bestSong.duration
-                        val contentLength = durSec?.let { dur ->
-                            (dur.toLong() * (bitrateBps / 8L))
-                        }
-
-                        // Await concurrent YouTube metadata for playbackTracking and audioConfig
-                        val meta = metaDeferred.await()
-
-                        Timber.tag(TAG).i("Saavn: streaming from JioSaavn (quality=${quality.toApiValue()}) resolved url in ultra-fast path for videoId=$videoId")
-
-                        InnerTubeXPlayer.PlaybackData(
-                            audioConfig      = meta?.playerConfig?.audioConfig,
-                            videoDetails     = meta?.videoDetails,
-                            playbackTracking = meta?.playbackTracking,
-                            format           = PlayerResponse.StreamingData.Format(
-                                itag             = when (quality) {
-                                    SaavnAudioQuality.QUALITY_320 -> 141
-                                    SaavnAudioQuality.QUALITY_160 -> 140
-                                    SaavnAudioQuality.QUALITY_96  -> 139
-                                },
-                                url              = streamUrl,
-                                mimeType         = "audio/mp4; codecs=\"mp4a.40.2\"",
-                                bitrate          = bitrateBps,
-                                width            = null,
-                                height           = null,
-                                contentLength    = contentLength,
-                                quality          = quality.toApiValue(),
-                                fps              = null,
-                                qualityLabel     = null,
-                                averageBitrate   = null,
-                                audioQuality     = quality.toApiValue(),
-                                approxDurationMs = null,
-                                audioSampleRate  = null,
-                                audioChannels    = null,
-                                loudnessDb       = null,
-                                lastModified     = null,
-                                signatureCipher  = null,
-                                cipher           = null,
-                                audioTrack       = null,
-                            ),
-                            streamUrl              = streamUrl,
-                            streamExpiresInSeconds = 3600,
-                            streamClient           = "JioSaavn",
-                            streamHeaders          = emptyMap(),
-                            requireBoundedRange    = false,
-                            rangeChunkSizeBytes    = 0L,
-                            useRangeChunks         = false,
-                            isSaavnStream          = true,
-                        )
-                    }
-                }.getOrNull()
-
-                if (saavnResult != null) {
-                    return Result.success(saavnResult)
-                }
-                // Any exception or null → fall through to YouTube below
-                Timber.tag(TAG).d("Saavn intercept failed or returned null — falling back to YouTube")
-            }
-        }
-        // ── End JioSaavn intercept ───────────────────────────────────────────
-
         if (YouTube.cookie == null && YouTube.visitorData.isNullOrBlank()) {
             BotDetectionMitigator.rotateGuestSession()
         }

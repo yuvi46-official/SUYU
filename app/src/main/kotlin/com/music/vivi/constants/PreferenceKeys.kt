@@ -166,9 +166,6 @@ val AudioTrackPlaybackParamsKey = booleanPreferencesKey("audioTrackPlaybackParam
 val PlaybackTempoKey = floatPreferencesKey("playback_tempo")
 val PlaybackPitchKey = intPreferencesKey("playback_pitch")
 
-// JioSaavn streaming
-val EnableSaavnStreamingKey = booleanPreferencesKey("enableSaavnStreaming")
-val SaavnAudioQualityKey    = stringPreferencesKey("saavnAudioQuality")
 
 // SponsorBlock settings
 val EnableSponsorBlockKey = booleanPreferencesKey("enableSponsorBlock")
@@ -203,24 +200,6 @@ enum class VideoQuality(val maxHeight: Int, val label: String) {
     Q_360P(360, "360p"),
     Q_240P(240, "240p"),
     Q_144P(144, "144p"),
-}
-
-enum class SaavnAudioQuality {
-    QUALITY_320,
-    QUALITY_160,
-    QUALITY_96;
-
-    fun toApiValue() = when (this) {
-        QUALITY_320 -> "320kbps"
-        QUALITY_160 -> "160kbps"
-        QUALITY_96  -> "96kbps"
-    }
-
-    fun toLabel() = when (this) {
-        QUALITY_320 -> "High (320 kbps)"
-        QUALITY_160 -> "Medium (160 kbps)"
-        QUALITY_96  -> "Low (96 kbps)"
-    }
 }
 
 val PersistentQueueKey = booleanPreferencesKey("persistentQueue")

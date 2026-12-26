@@ -856,9 +856,6 @@
     <string name="show_comment_button_description">Göstər bir düymə -a view comments in pleyer növbə</string>
     <string name="build_stable">STABİL</string>
     <string name="build_nightly">NIGHTLY</string>
-    <string name="jiosaavn_settings">JioSaavn Parametrlər</string>
-    <string name="jiosaavn_streaming_disabled">Deaktivdir</string>
-    <string name="jiosaavn_beta_info">Bu dır currently in beta, don\'t bildir things əsaslanan on JioSaavn. If JioSaavn dır enabled və bir mahnı isn\'t mövcuddur in JioSaavn, it will istifadə et YouTube Musiqi as növbəti mənbə. Yüklənir at 320 kbps dır also supported when using JioSaavn.</string>
     <string name="spotify">Spotify</string>
     <string name="import_action">Idxal et</string>
     <string name="enable_spotify_import">Idxal et Spotify</string>

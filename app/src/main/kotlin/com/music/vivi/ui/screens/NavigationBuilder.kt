@@ -52,7 +52,6 @@ import com.music.vivi.ui.screens.settings.ContentSettings
 import com.music.vivi.ui.screens.settings.DarkMode
 import com.music.vivi.ui.screens.settings.DiscordLoginScreen
 import com.music.vivi.ui.screens.settings.PlayerSettings
-import com.music.vivi.ui.screens.settings.JioSettings
 import com.music.vivi.ui.screens.settings.VideoSettings
 import com.music.vivi.ui.screens.settings.SponsorBlockSettings
 import com.music.vivi.ui.screens.settings.PrivacySettings
@@ -402,10 +401,6 @@ fun NavGraphBuilder.navigationBuilder(
     
     composable("settings/player") {
         PlayerSettings(navController, scrollBehavior)
-    }
-
-    composable("settings/player/jio") {
-        JioSettings(navController, scrollBehavior)
     }
 
     composable("settings/player/video") {

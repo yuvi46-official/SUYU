@@ -994,9 +994,6 @@
     <string name="show_comment_button_description">Visa en knapp för att se kommentarer i spelarkön</string>
     <string name="build_stable">STABIL</string>
     <string name="build_nightly">NATTBYGG</string>
-    <string name="jiosaavn_settings">JioSaavn‑inställningar</string>
-    <string name="jiosaavn_streaming_disabled">Inaktiverad</string>
-    <string name="jiosaavn_beta_info">Detta är för närvarande i beta, rapportera inte problem baserat på JioSaavn. Om JioSaavn är aktiverat och en låt inte finns där, används YouTube Music som nästa källa. Nedladdning i 320 kbps stöds också.</string>
 
     <!-- Spotify Import -->
     <string name="spotify">Spotify</string>

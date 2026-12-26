@@ -68,7 +68,6 @@ import com.music.vivi.ui.component.Material3MenuItemData
 import com.music.vivi.ui.component.NewAction
 import com.music.vivi.ui.component.NewActionGrid
 import com.music.vivi.ui.component.VolumeSlider
-import com.music.vivi.constants.EnableSaavnStreamingKey
 import com.music.vivi.constants.EnableVideoStreamingKey
 import com.music.vivi.constants.VideoModeKey
 import com.music.vivi.utils.rememberPreference
@@ -111,7 +110,6 @@ fun OldPlayerMenu(
     val isListenTogetherGuest = listenTogetherRoleState?.value == RoomRole.GUEST
 
     val librarySong by database.song(mediaMetadata.id).collectAsState(initial = null)
-    val (saavnEnabled) = rememberPreference(EnableSaavnStreamingKey, defaultValue = false)
     val (videoStreamingEnabled) = rememberPreference(EnableVideoStreamingKey, defaultValue = true)
     val (isVideoMode, onVideoModeChange) = rememberPreference(VideoModeKey, defaultValue = false)
 
@@ -432,10 +430,7 @@ fun OldPlayerMenu(
                             title = { Text(text = stringResource(R.string.retry_stream)) },
                             description = {
                                 Text(
-                                    text = if (saavnEnabled)
-                                        stringResource(R.string.retry_stream_desc_saavn)
-                                    else
-                                        stringResource(R.string.retry_stream_desc_yt)
+                                    text = stringResource(R.string.retry_stream_desc_yt)
                                 )
                             },
                             icon = {
