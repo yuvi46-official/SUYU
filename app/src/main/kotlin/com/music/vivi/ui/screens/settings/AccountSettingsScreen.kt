@@ -471,7 +471,7 @@ fun AccountSettingsScreen(
             ) {
                 Surface(
                     onClick = {
-                        uriHandler.safeOpenUri(context, "https://github.com/vivizzz007/vivi-music/issues")
+                        uriHandler.safeOpenUri(context, "https://github.com/yuvi46-official/vivi-music/issues")
                     },
                     shape = CircleShape,
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,

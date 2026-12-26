@@ -116,11 +116,11 @@
     <string name="vivimusic_canvas_desc">Replaces the static album artwork in the player with a looping animated video when one is available for the current song</string>
     <string name="canvas_source">Motion artwork source</string>
     <string name="canvas_source_auto">Auto</string>
-    <string name="canvas_source_auto_desc">Tries Apple Music first, then falls back to ViviMusic and Tidal. Picks the best match for the current song automatically</string>
+    <string name="canvas_source_auto_desc">Tries Apple Music first, then falls back to SUYU and Tidal. Picks the best match for the current song automatically</string>
     <string name="canvas_source_apple_music">Apple Music</string>
     <string name="canvas_source_apple_music_desc">Uses Apple Music&#8217;s animated visuals exclusively. Only shows a motion artwork if Apple Music has one for the playing song</string>
-    <string name="canvas_source_vivimusic">ViviMusic</string>
-    <string name="canvas_source_vivimusic_desc">Uses the ViviMusic curated motion artwork library exclusively. Only shows a motion artwork if one has been added for the playing song</string>
+    <string name="canvas_source_vivimusic">SUYU</string>
+    <string name="canvas_source_vivimusic_desc">Uses the SUYU curated motion artwork library exclusively. Only shows a motion artwork if one has been added for the playing song</string>
     <string name="canvas_source_tidal">Tidal</string>
     <string name="canvas_source_tidal_desc">Uses Tidal&#8217;s animated visuals exclusively. Only shows a motion artwork if Tidal has one for the playing song</string>
     <string name="enable_spotify_canvas">Enable Spotify Canvas</string>
@@ -474,7 +474,7 @@
     <string name="lastfm_now_playing">Send Now Playing</string>
     <string name="lastfm_now_playing_desc">Show your current song on Last.fm</string>
     <string name="last_fm_send_likes">Send Likes/Dislikes</string>
-    <string name="last_fm_send_likes_description">Love/Unlove songs in Last.fm when they are Liked/Disliked in vivimusic</string>
+    <string name="last_fm_send_likes_description">Love/Unlove songs in Last.fm when they are Liked/Disliked in SUYU</string>
     <string name="logging_in">Logging in…</string>
     <string name="view_listening_history">View listening history</string>
     <string name="lastfm_scrobbles_count">%1$s scrobbles</string>
@@ -506,7 +506,7 @@
     <string name="listenbrainz_subtitle">Scrobble what you listen to with ListenBrainz</string>
     <string name="listenbrainz_enable_scrobbling_desc">Send what you play to ListenBrainz</string>
     <string name="listenbrainz_now_playing_desc">Show your current song on ListenBrainz</string>
-    <string name="listenbrainz_send_likes_desc">Love/Unlove songs in ListenBrainz when they are Liked/Disliked in vivimusic</string>
+    <string name="listenbrainz_send_likes_desc">Love/Unlove songs in ListenBrainz when they are Liked/Disliked in SUYU</string>
     <string name="listenbrainz_user_token">User token</string>
     <string name="listenbrainz_server_url">Server URL (optional)</string>
     <string name="listenbrainz_server_url_desc">Leave blank for official ListenBrainz</string>
@@ -549,7 +549,7 @@
     <string name="karaoke">Karaoke</string>
     <string name="apple_music_style">Apple Music</string>
     <string name="apple_music_style_letter">Apple Music V2 (Letter by Letter)</string>
-    <string name="vivimusic_1">ViviMusic</string>
+    <string name="vivimusic_1">SUYU</string>
     <string name="apple_music_lyrics_blur">Apple Music Lyrics Blur</string>
     <string name="apple_music_lyrics_blur_desc">Apply blur to inactive lyrics lines for a premium focus effect</string>
     <string name="apple_music_fit_image">Keep image intact</string>
@@ -581,19 +581,19 @@
     <string name="wrapped_total_artists_subtitle">unique artists</string>
     <string name="wrapped_total_songs_title">You listened to</string>
     <string name="wrapped_total_songs_subtitle">unique songs</string>
-    <string name="wrapped_intro_title">vivimusic</string>
+    <string name="wrapped_intro_title">SUYU</string>
     <string name="wrapped_intro_subtitle">it\'s time to see what you\'ve been listening to</string>
     <string name="wrapped_intro_button">let\'s go!</string>
-    <string name="wrapped_end_thanks">Thanks for listening with vivimusic!</string>
+    <string name="wrapped_end_thanks">Thanks for listening with SUYU!</string>
     <string name="wrapped_end_create_playlist">Create Your Wrapped Playlist</string>
     <string name="wrapped_end_creating_playlist">Creating...</string>
     <string name="wrapped_end_playlist_saved">Playlist Saved</string>
-    <string name="wrapped_logo_content_description">vivimusic Logo</string>
+    <string name="wrapped_logo_content_description">SUYU Logo</string>
     <string name="wrapped_year">2025</string>
     <string name="wrapped_ready_title">YOUR WRAPPED IS READY!</string>
     <string name="wrapped_ready_subtitle">Time to see what you loved this year.</string>
     <string name="wrapped_thank_you">Thank you for listening</string>
-    <string name="wrapped_special_thanks">Special thanks to Vividh for creating vivimusic</string>
+    <string name="wrapped_special_thanks">Special thanks to Vividh for creating SUYU</string>
     <string name="wrapped_close">Close wrapped</string>
     <string name="wrapped_playlist_title">Your %s Wrapped</string>
     <string name="wrapped_create_playlist">Create playlist</string>
@@ -636,7 +636,7 @@
     <string name="eq_label_mid">Mids</string>
     <string name="eq_label_treble">Treble</string>
     <string name="eq_preset_flat">Flat</string>
-    <string name="eq_preset_vivi_signature">Vivi Signature</string>
+    <string name="eq_preset_vivi_signature">SUYU Signature</string>
     <string name="eq_preset_acoustic">Acoustic</string>
     <string name="eq_preset_spatial">3D Stage</string>
     <string name="eq_preset_bass_boost">Bass Boost</string>
@@ -655,7 +655,7 @@
     <string name="eq_preset_dirac_game">Dirac Game</string>
     <string name="eq_enable_title">ViviEqualizer</string>
     <string name="eq_enable_summary">Toggle professional audio processing</string>
-    <string name="eq_label_vivi">Vivi Signature</string>
+    <string name="eq_label_vivi">SUYU Signature</string>
     <string name="eq_label_dolby">Dolby Atmos</string>
     <string name="eq_label_dirac">Dirac Audio</string>
     <string name="eq_reset">Reset</string>
@@ -673,9 +673,9 @@
     <string name="plays">plays</string>
     <string name="casting_to">Casting to %s</string>
     <string name="progress_percent">Progress %s%%</string>
-    <string name="listening_to_vivimusic">Listening to vivimusic</string>
+    <string name="listening_to_vivimusic">Listening to SUYU</string>
     <string name="listen_on_youtube_music">Listen on YouTube Music</string>
-    <string name="visit_vivimusic">Visit vivimusic</string>
+    <string name="visit_vivimusic">Visit SUYU</string>
     <string name="open">Open</string>
     <string name="failed_to_create_image">Failed to create image: %s</string>
     <string name="copied_title">Copied Title</string>
@@ -692,13 +692,13 @@
     <!-- Widget strings -->
     <string name="album_art">Album art</string>
     <string name="no_song_playing">No song playing</string>
-    <string name="tap_to_open">Tap to open vivimusic</string>
+    <string name="tap_to_open">Tap to open SUYU</string>
     <string name="previous">Previous</string>
     <string name="play_pause">Play/Pause</string>
     <string name="next">Next</string>
     <string name="like">Like</string>
     <string name="not_playing">No song playing</string>
-    <string name="tap_to_play">Tap to open vivimusic</string>
+    <string name="tap_to_play">Tap to open SUYU</string>
     <string name="widget_description">Music player widget with playback controls</string>
     <string name="queue_widget_description">Music player with queue preview</string>
     <string name="turntable_widget_description">Circular music widget with play and like controls</string>
@@ -885,7 +885,7 @@
     <string name="crash_share_logs">Share Logs</string>
     <string name="copy_logs">Copy Logs</string>
     <string name="crash_share_title">Share crash report</string>
-    <string name="crash_report_subject">vivimusic Crash Report</string>
+    <string name="crash_report_subject">SUYU Crash Report</string>
     <string name="crash_close">Close</string>
     <string name="crash_no_log">No crash log available</string>
 
@@ -940,7 +940,7 @@
     <string name="delete_from_history">Delete from history</string>
     <string name="re_listen">Re-listen</string>
     <string name="hold_to_recognize">Hold search icon to recognize music</string>
-    <string name="play_on_app">Play on vivimusic</string>
+    <string name="play_on_app">Play on SUYU</string>
     <string name="recognized_track">Recognized Track</string>
 
     <!-- CSV Import Strings -->
@@ -992,9 +992,9 @@
     <string name="discord_rpc_preview">Rich Presence Preview</string>
     <string name="discord_presence">Presence</string>
     <string name="discord_connect_description">Sign in with Discord to share what you\'re listening to</string>
-    <string name="discord_playing_vivimusic">Playing vivimusic</string>
-    <string name="discord_watching_vivimusic">Watching vivimusic</string>
-    <string name="discord_competing_vivimusic">Competing in vivimusic</string>
+    <string name="discord_playing_vivimusic">Playing SUYU</string>
+    <string name="discord_watching_vivimusic">Watching SUYU</string>
+    <string name="discord_competing_vivimusic">Competing in SUYU</string>
     <string name="discord_activity_name">Activity name</string>
     <string name="discord_activity_name_description">Custom name for the activity (leave empty for default)</string>
     <string name="discord_advanced_mode">Advanced mode</string>
@@ -1141,9 +1141,9 @@
     <string name="custom_font_weight_tap_to_set">Not set (tap to select .ttf / .otf)</string>
 
     <!-- YouTube Decryption / Cipher Settings -->
-    <string name="youtube_decryption_settings">Vivi-Extractor</string>
+    <string name="youtube_decryption_settings">SUYU-Extractor</string>
     <string name="youtube_decryption_desc">Configure extractor settings</string>
-    <string name="youtube_decryption_support">Vivi-Extractor</string>
+    <string name="youtube_decryption_support">SUYU-Extractor</string>
     <string name="youtube_decryption_support_desc">Automatically extracts YouTube playback configurations. Locked to Active.</string>
     <string name="auto_cipher_fetching">Automatic Updates</string>
     <string name="auto_cipher_fetching_desc">Fetch new extractor mappings in the background when issues are detected.</string>
@@ -1172,7 +1172,7 @@
     <string name="disabled">Disabled</string>
 
     <!-- Setup Wizard / Onboarding -->
-    <string name="setting_up_vivimusic">Setting up ViviMusic…</string>
+    <string name="setting_up_vivimusic">Setting up SUYU…</string>
     <string name="skip">Skip</string>
 
     <!-- Data Saver -->
@@ -1187,7 +1187,7 @@
 
     <string name="tab_recommended">Recommended</string>
     <string name="tab_all_services">All services</string>
-    <string name="whats_new_title">What’s new in ViviMusic</string>
+    <string name="whats_new_title">What’s new in SUYU</string>
     <string name="whats_new_desc">Discover new features, UI improvements, and updates</string>
     <string name="account_sync_desc_off">Sign in to sync your YouTube Music library, playlists, and recommendations</string>
     <string name="settings_for_account">Settings for account</string>
@@ -1276,7 +1276,7 @@
     <!-- Setup Wizard -->
     <string name="setup_welcome_hi_there">Hi there</string>
     <string name="setup_welcome_title">Welcome to</string>
-    <string name="setup_welcome_app_name">ViviMusic</string>
+    <string name="setup_welcome_app_name">SUYU</string>
     <string name="setup_welcome_tagline">Stream, download and play your favourite music with zero ads.</string>
     <string name="setup_btn_get_started">Get started</string>
     <string name="setup_btn_apply">Apply</string>
@@ -1284,7 +1284,7 @@
     <string name="setup_choose_language_desc">You can change this later in settings.</string>
     <string name="setup_permissions_title">Permissions</string>
     <string name="setup_permissions_highlight">required</string>
-    <string name="setup_permissions_desc">ViviMusic needs these to keep you updated. You can change them any time in system settings.</string>
+    <string name="setup_permissions_desc">SUYU needs these to keep you updated. You can change them any time in system settings.</string>
     <string name="setup_permission_notifications_title">Notifications</string>
     <string name="setup_permission_notifications_desc">Release alerts and app news.</string>
     <string name="setup_permission_install_title">Install unknown apps</string>
@@ -1295,7 +1295,7 @@
     <string name="setup_community_title">Join our community</string>
     <string name="setup_community_desc">Connect with us, discuss releases, get announcements, or explore the open source code.</string>
     <string name="setup_community_telegram_desc">Chat with the community and get instant updates</string>
-    <string name="setup_community_website_desc">Learn more about ViviMusic features and releases</string>
+    <string name="setup_community_website_desc">Learn more about SUYU features and releases</string>
     <string name="setup_btn_start_listening">Start listening</string>
     <string name="setup_all_set_title">You\'re all set!</string>
     <string name="setup_all_set_desc">Everything is configured and ready. Enjoy pure, uninterrupted music.</string>
@@ -1313,14 +1313,14 @@
     <string name="setting_repair_desc">Troubleshoot streaming, playback, and cache issues</string>
     <string name="repair_mode_title">Repair mode</string>
     <string name="repair_mode_desc1">Repair mode helps resolve streaming failures, audio buffering, playback errors, and display issues by resetting stale stream URLs, corrupted audio chunks, and temporary caches.</string>
-    <string name="repair_mode_desc2">When repair is complete, a log is saved to vivimusic/repairtool for troubleshooting, and the app will return to its normal state.</string>
+    <string name="repair_mode_desc2">When repair is complete, a log is saved to SUYU/repairtool for troubleshooting, and the app will return to its normal state.</string>
     <string name="repair_mode_info_note">Your music library, playlists, offline downloads, and account settings are safe and will not be erased. Only broken stream caches, expired playback links, audio format data, image thumbnails, and lyrics are refreshed to fix streaming and playback problems.</string>
     <string name="repair_mode_info_note_extra">After running repair, fresh stream connections, audio data, and artwork will automatically reload smoothly in the background as you listen.</string>
     <string name="repair_enter_btn">Enter repair mode</string>
     <string name="repairing_in_progress">Fixing issues, please wait…</string>
     <string name="repair_complete">Repair completed</string>
-    <string name="repair_log_saved">Repair completed. Log saved to vivimusic/repairtool</string>
-    <string name="crash_saved_note">The crash report has been automatically saved to vivimusic/crashlog</string>
+    <string name="repair_log_saved">Repair completed. Log saved to SUYU/repairtool</string>
+    <string name="crash_saved_note">The crash report has been automatically saved to SUYU/crashlog</string>
 
     <!-- YouTube Music Lyrics -->
     <string name="enable_youtube_lyrics">YouTube Music</string>

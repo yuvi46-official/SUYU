@@ -583,7 +583,7 @@ fun SetupWizardScreen(
                                         color = MaterialTheme.colorScheme.primaryContainer
                                     ) {
                                         Text(
-                                            text = "By Vividh P Ashokan",
+                                            text = "By Yuvraj Urang",
                                             modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
                                             fontSize = 12.sp,
                                             fontWeight = FontWeight.SemiBold,
@@ -1243,7 +1243,7 @@ fun SetupWizardScreen(
                                             )
                                         },
                                         onClick = {
-                                            uriHandler.safeOpenUri(context, "https://github.com/vivizzz007/vivi-music")
+                                            uriHandler.safeOpenUri(context, "https://github.com/yuvi46-official/vivi-music")
                                         },
                                         isExternalLink = true
                                     ),

@@ -627,39 +627,6 @@ class MainActivity : ComponentActivity() {
             pureBlack = pureBlack,
             themeColor = themeColor,
         ) {
-            if (isSetupCompleted && lastSeenStarPromptVersion.isNotEmpty() && lastSeenStarPromptVersion != currentVersion && !hasStarredRepo && !isStarred) {
-                ActionPromptDialog(
-                    title = "Support ViviMusic \u2B50",
-                    onDismiss = { setLastSeenStarPromptVersion(currentVersion) },
-                    onConfirm = {
-                        setLastSeenStarPromptVersion(currentVersion)
-                        uriHandler.openUri("https://github.com/vivizzz007/vivi-music")
-                    },
-                    onCancel = { setLastSeenStarPromptVersion(currentVersion) },
-                    content = {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 8.dp),
-                            verticalArrangement = Arrangement.spacedBy(16.dp)
-                        ) {
-                            Text(
-                                text = "If you enjoy using ViviMusic, would you consider starring our repository on GitHub?",
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Text(
-                                text = "It takes just a second and helps keep our open-source project alive and growing!",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                        }
-                    }
-                )
-            }
-
             if (isSetupCompleted && showThankYouDialog) {
                 ActionPromptDialog(
                     title = "Thank You!",

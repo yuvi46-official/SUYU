@@ -158,7 +158,7 @@ fun AboutScreen(
                 },
                 trailingContent = {
                     androidx.compose.material3.IconButton(
-                        onClick = { uriHandler.safeOpenUri(context, "https://github.com/vivizzz007/vivi-music") },
+                        onClick = { uriHandler.safeOpenUri(context, "https://github.com/yuvi46-official/vivi-music") },
                         colors = IconButtonDefaults.iconButtonColors(
                             containerColor = MaterialTheme.colorScheme.primaryContainer
                         )
@@ -230,53 +230,13 @@ fun AboutScreen(
                             contentScale = ContentScale.Crop
                         )
                     },
-                    onClick = { uriHandler.safeOpenUri(context, "https://github.com/vivizzz007") },
+                    onClick = { uriHandler.safeOpenUri(context, "https://github.com/yuvi46-official") },
                     isExternalLink = true
                 ),
                 Material3SettingsItem(
-                    icon = painterResource(R.drawable.favorite),
-                    title = { Text(stringResource(R.string.support)) },
-                    searchKey = R.string.support,
-                    description = { Text(stringResource(R.string.support_desc)) },
-                    onClick = { showSupportDialog = true }
-                ),
-                Material3SettingsItem(
-                    icon = painterResource(R.drawable.star),
-                    title = { Text(stringResource(R.string.github_stars)) },
-                    searchKey = R.string.github_stars,
-                    trailingContent = {
-                        val starCount by gitHubViewModel.starCount.collectAsState()
-                        val animatedCount by animateIntAsState(
-                            targetValue = starCount ?: 0,
-                            animationSpec = tween(durationMillis = 2000, easing = FastOutSlowInEasing),
-                            label = "starCountAnimation"
-                        )
-                        if (starCount != null) {
-                            Text(
-                                text = NumberFormat.getInstance().format(animatedCount),
-                                style = MaterialTheme.typography.bodyLarge,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                        } else {
-                            Text("...")
-                        }
-                    },
+                    icon = painterResource(R.drawable.info),
+                    title = { Text("Based on VIVI Music by vivizzz007 (GPL-3.0)") },
                     onClick = { uriHandler.safeOpenUri(context, "https://github.com/vivizzz007/vivi-music") },
-                    isExternalLink = true
-                ),
-                Material3SettingsItem(
-                    icon = painterResource(R.drawable.web_link),
-                    title = { Text(stringResource(R.string.website)) },
-                    searchKey = R.string.website,
-                    onClick = { uriHandler.safeOpenUri(context, "https://vivimusic.mkmdevilmi.workers.dev/") },
-                    isExternalLink = true
-                ),
-                Material3SettingsItem(
-                    icon = painterResource(R.drawable.telegram),
-                    title = { Text(stringResource(R.string.telegram_channel)) },
-                    searchKey = R.string.telegram_channel,
-                    onClick = { uriHandler.safeOpenUri(context, "https://t.me/vivimusicapp") },
                     isExternalLink = true
                 )
             )

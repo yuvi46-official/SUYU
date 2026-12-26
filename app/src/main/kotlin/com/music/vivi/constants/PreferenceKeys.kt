@@ -30,10 +30,7 @@ enum class AppIcon(
     @DrawableRes val previewRes: Int,
     @StringRes val labelRes: Int
 ) {
-    DEFAULT("com.music.vivi.MainActivityDefault", R.drawable.icon, R.string.app_icon_default),
-    IOS("com.music.vivi.MainActivityIos", R.drawable.appicon_ios, R.string.app_icon_ios),
-    XMAS("com.music.vivi.MainActivityXmas", R.drawable.appicon_xmas, R.string.app_icon_xmas),
-    XMAS_COLOUR("com.music.vivi.MainActivityXmasColour", R.drawable.appicon_xmascolour, R.string.app_icon_xmas_colour);
+    DEFAULT("com.music.vivi.MainActivityDefault", R.drawable.icon, R.string.app_icon_default);
 }
 val EnableHighRefreshRateKey = booleanPreferencesKey("enableHighRefreshRate")
 val GitHubAccessTokenKey = stringPreferencesKey("gitHubAccessToken")
