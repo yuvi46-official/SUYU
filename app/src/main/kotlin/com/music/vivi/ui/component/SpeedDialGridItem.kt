@@ -77,7 +77,7 @@ fun SpeedDialGridItem(
             thumbnailUrl = item.thumbnail?.resize(200, 200),
             isActive = isActive,
             isPlaying = isPlaying,
-            shape = if (item is ArtistItem) MaterialShapes.Cookie9Sided.toShape() else tileShape,
+            shape = if (item is ArtistItem) CircleShape else tileShape,
             modifier = Modifier.fillMaxSize(),
             forceCrop = true,
         )

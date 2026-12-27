@@ -750,7 +750,7 @@ fun ArtistListItem(
             contentDescription = null,
             modifier = Modifier
                 .size(ListThumbnailSize)
-                .clip(MaterialShapes.Cookie9Sided.toShape()),
+                .clip(CircleShape),
         )
     },
     trailingContent = trailingContent,
@@ -786,7 +786,7 @@ fun ArtistGridItem(
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .fillMaxSize()
-                .clip(MaterialShapes.Cookie9Sided.toShape())
+                .clip(CircleShape)
         )
     },
     fillMaxWidth = fillMaxWidth,
@@ -1267,7 +1267,7 @@ fun YouTubeListItem(
                     isSelected = isSelected,
                     isActive = isActive,
                     isPlaying = isPlaying,
-                    shape = if (item is ArtistItem) MaterialShapes.Cookie9Sided.toShape() else RoundedCornerShape(ThumbnailCornerRadius),
+                    shape = if (item is ArtistItem) CircleShape else RoundedCornerShape(ThumbnailCornerRadius),
                     modifier = Modifier.size(ListThumbnailSize)
                 )
             },
@@ -1389,7 +1389,7 @@ fun YouTubeGridItem(
             thumbnailUrl = item.thumbnail,
             isActive = isActive,
             isPlaying = isPlaying,
-            shape = if (item is ArtistItem) MaterialShapes.Cookie9Sided.toShape() else RoundedCornerShape(ThumbnailCornerRadius),
+            shape = if (item is ArtistItem) CircleShape else RoundedCornerShape(ThumbnailCornerRadius),
             thumbnailRatio = thumbnailRatio,
             forceCrop = true,
         )
@@ -1474,7 +1474,7 @@ fun LocalArtistsGrid(
             thumbnailUrl = thumbnailUrl,
             isActive = false,
             isPlaying = false,
-            shape = MaterialShapes.Cookie9Sided.toShape(),
+            shape = CircleShape,
             modifier = if (fillMaxWidth) Modifier.fillMaxWidth() else Modifier,
             showCenterPlay = false,
             playButtonVisible = false
