@@ -271,6 +271,82 @@ fun SetupWizardScreen(
             runCatching { context.packageManager.canRequestPackageInstalls() }.getOrDefault(false)
     }
 
+    // Extra permissions
+    fun granted(permission: String) =
+        context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
+    fun batteryIgnored() =
+        (context.getSystemService(android.content.Context.POWER_SERVICE) as android.os.PowerManager)
+            .isIgnoringBatteryOptimizations(context.packageName)
+    fun bluetoothGranted() =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.S || granted(Manifest.permission.BLUETOOTH_CONNECT)
+
+    var batteryAllowed by remember { mutableStateOf(batteryIgnored()) }
+    var bluetoothAllowed by remember { mutableStateOf(bluetoothGranted()) }
+    var micAllowed by remember { mutableStateOf(granted(Manifest.permission.RECORD_AUDIO)) }
+    var askedAll by rememberSaveable { mutableStateOf(false) }
+
+    fun openAppSettings() {
+        context.startActivity(
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}"))
+        )
+    }
+
+    fun askBattery() {
+        runCatching {
+            context.startActivity(
+                Intent(
+                    Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                    Uri.parse("package:${context.packageName}")
+                )
+            )
+        }.onFailure { openAppSettings() }
+    }
+
+    fun openAutostart() {
+        runCatching {
+            context.startActivity(
+                Intent().setClassName(
+                    "com.miui.securitycenter",
+                    "com.miui.permcenter.autostart.AutoStartManagementActivity"
+                )
+            )
+        }.onFailure { openAppSettings() }
+    }
+
+    val allLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions()
+    ) {
+        notificationsOn = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            granted(Manifest.permission.POST_NOTIFICATIONS)
+        bluetoothAllowed = bluetoothGranted()
+        micAllowed = granted(Manifest.permission.RECORD_AUDIO)
+        if (!batteryIgnored()) askBattery()
+    }
+
+    LaunchedEffect(currentStep) {
+        if (currentStep == 1 && !askedAll) {
+            askedAll = true
+            val list = buildList {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) add(Manifest.permission.POST_NOTIFICATIONS)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) add(Manifest.permission.BLUETOOTH_CONNECT)
+                add(Manifest.permission.RECORD_AUDIO)
+            }
+            allLauncher.launch(list.toTypedArray())
+        }
+    }
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                batteryAllowed = batteryIgnored()
+                bluetoothAllowed = bluetoothGranted()
+                micAllowed = granted(Manifest.permission.RECORD_AUDIO)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
     BackHandler(enabled = currentStep > 0) {
         currentStep--
     }
@@ -779,6 +855,47 @@ fun SetupWizardScreen(
                                             )
                                         )
                                     }
+                                    add(
+                                        Material3SettingsItem(
+                                            icon = painterResource(R.drawable.update),
+                                            title = { Text("Background playback", fontWeight = FontWeight.SemiBold) },
+                                            description = { Text("Keep music playing when the app is closed.") },
+                                            trailingContent = {
+                                                Icon(painterResource(if (batteryAllowed) R.drawable.check else R.drawable.close), contentDescription = null)
+                                            },
+                                            onClick = { if (!batteryAllowed) askBattery() }
+                                        )
+                                    )
+                                    add(
+                                        Material3SettingsItem(
+                                            icon = painterResource(R.drawable.update),
+                                            title = { Text("Autostart", fontWeight = FontWeight.SemiBold) },
+                                            description = { Text("Turn it on for SUYU on the next screen.") },
+                                            onClick = { openAutostart() }
+                                        )
+                                    )
+                                    add(
+                                        Material3SettingsItem(
+                                            icon = painterResource(R.drawable.notification),
+                                            title = { Text("Nearby devices", fontWeight = FontWeight.SemiBold) },
+                                            description = { Text("Bluetooth headphones and speakers.") },
+                                            trailingContent = {
+                                                Icon(painterResource(if (bluetoothAllowed) R.drawable.check else R.drawable.close), contentDescription = null)
+                                            },
+                                            onClick = { if (!bluetoothAllowed) openAppSettings() }
+                                        )
+                                    )
+                                    add(
+                                        Material3SettingsItem(
+                                            icon = painterResource(R.drawable.notification),
+                                            title = { Text("Microphone", fontWeight = FontWeight.SemiBold) },
+                                            description = { Text("Only for song recognition.") },
+                                            trailingContent = {
+                                                Icon(painterResource(if (micAllowed) R.drawable.check else R.drawable.close), contentDescription = null)
+                                            },
+                                            onClick = { if (!micAllowed) openAppSettings() }
+                                        )
+                                    )
                                     add(
                                         Material3SettingsItem(
                                             icon = painterResource(R.drawable.update),
