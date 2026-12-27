@@ -1953,9 +1953,9 @@ fun BottomSheetPlayer(
                             Icon(
                                 painter = painterResource(
                                     if (isLiked)
-                                        R.drawable.star_apple
+                                        R.drawable.favorite
                                     else
-                                        R.drawable.star_outline_apple
+                                        R.drawable.favorite_border
                                 ),
                                 contentDescription = if (isLiked) "Unlike" else "Like",
                                 tint = TextBackgroundColor,
@@ -1963,42 +1963,44 @@ fun BottomSheetPlayer(
                             )
                         }
 
-                        Box(
-                            contentAlignment = Alignment.Center,
-                            modifier = Modifier
-                                .size(30.dp)
-                                .clip(CircleShape)
-                                .background(TextBackgroundColor.copy(alpha = 0.14f))
-                                .clickable(
-                                    enabled = !showInlineLyrics && !showInlineQueue,
-                                    interactionSource = remember { MutableInteractionSource() },
-                                    indication = null,
-                                    onClick = {
-                                        menuState.show {
-                                            OldPlayerMenu(
-                                                mediaMetadata = mediaMetadata,
-                                                navController = navController,
-                                                playerBottomSheetState = state,
-                                                onShowDetailsDialog = {
-                                                    mediaMetadata.id.let {
-                                                        bottomSheetPageState.show {
-                                                           ShowMediaInfo(it)
+                        if (LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE) {
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier
+                                    .size(30.dp)
+                                    .clip(CircleShape)
+                                    .background(TextBackgroundColor.copy(alpha = 0.14f))
+                                    .clickable(
+                                        enabled = !showInlineLyrics && !showInlineQueue,
+                                        interactionSource = remember { MutableInteractionSource() },
+                                        indication = null,
+                                        onClick = {
+                                            menuState.show {
+                                                OldPlayerMenu(
+                                                    mediaMetadata = mediaMetadata,
+                                                    navController = navController,
+                                                    playerBottomSheetState = state,
+                                                    onShowDetailsDialog = {
+                                                        mediaMetadata.id.let {
+                                                            bottomSheetPageState.show {
+                                                               ShowMediaInfo(it)
+                                                            }
                                                         }
-                                                    }
-                                                },
-                                                onRetryVideo = { videoUnavailableForId = null },
-                                                onDismiss = menuState::dismiss
-                                            )
-                                        }
-                                    },
-                                ),
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.ellipsis_horizontal),
-                                contentDescription = "Options",
-                                tint = TextBackgroundColor,
-                                modifier = Modifier.size(16.dp),
-                            )
+                                                    },
+                                                    onRetryVideo = { videoUnavailableForId = null },
+                                                    onDismiss = menuState::dismiss
+                                                )
+                                            }
+                                        },
+                                    ),
+                            ) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ellipsis_horizontal),
+                                    contentDescription = "Options",
+                                    tint = TextBackgroundColor,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                            }
                         }
                     }
                 }
@@ -2881,7 +2883,7 @@ fun BottomSheetPlayer(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Spacer(Modifier.height(36.dp))
+                        Spacer(Modifier.height(64.dp))
                         oldPlaybackControlsContent()
                     }
                 }
@@ -2896,12 +2898,7 @@ fun BottomSheetPlayer(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        if (!hideOldPlayerVolumeSlider) {
-                            Spacer(Modifier.height(36.dp))
-                            volumeBarContent()
-                        } else {
-                            Spacer(Modifier.height(24.dp))
-                        }
+                        Spacer(Modifier.height(28.dp))
                         Spacer(Modifier.height(bottomActionSpacer))
                         oldBottomActionsContent()
                     }
@@ -3507,7 +3504,7 @@ fun BottomSheetPlayer(
                         var expandedControlsHeightDp by remember { mutableStateOf(300.dp) }
 
                         val normalTopPadding = WindowInsets.systemBarsIgnoringVisibility.asPaddingValues().calculateTopPadding() + 8.dp
-                        val artworkTopBound = normalTopPadding + 16.dp
+                        val artworkTopBound = normalTopPadding + 48.dp
                         val controlsTop = (maxHeight - expandedControlsHeightDp).coerceAtLeast(artworkTopBound + 116.dp)
                         val topSectionHeight = (controlsTop - artworkTopBound - 16.dp).coerceAtLeast(100.dp)
 
@@ -3516,7 +3513,7 @@ fun BottomSheetPlayer(
                             topSectionHeight
                         ).coerceAtLeast(100.dp)
                         val expandedX = (maxWidth - expandedArtworkSize) / 2f
-                        val expandedY = artworkTopBound + (topSectionHeight - expandedArtworkSize) * 0.6f
+                        val expandedY = artworkTopBound + (topSectionHeight - expandedArtworkSize) * 0.5f
 
                         val collapsedArtworkSize = 56.dp
                         val collapsedX = PlayerHorizontalPadding
@@ -3606,7 +3603,8 @@ fun BottomSheetPlayer(
                             label = "queueRevealFraction"
                         )
 
-                        // Apple Music Top Drag Handle / Grabber Pill
+                        // SUYU player header
+                        val queueName by playerConnection.queueTitle.collectAsState()
                         AnimatedVisibility(
                             visible = !isFullScreen,
                             enter = fadeIn(tween(200)),
@@ -3616,22 +3614,88 @@ fun BottomSheetPlayer(
                                 .padding(top = WindowInsets.systemBarsIgnoringVisibility.asPaddingValues().calculateTopPadding() + 4.dp)
                                 .zIndex(2f)
                         ) {
-                            Box(
-                                contentAlignment = Alignment.Center,
-                                modifier = Modifier
-                                    .size(width = 64.dp, height = 20.dp)
-                                    .clickable(
-                                        interactionSource = remember { MutableInteractionSource() },
-                                        indication = null,
-                                        onClick = { state.collapseSoft() }
-                                    )
-                            ) {
+                            if (isCompactHeader) {
+                                // lyrics / queue mode: keep the small handle
                                 Box(
+                                    contentAlignment = Alignment.Center,
                                     modifier = Modifier
-                                        .size(width = 36.dp, height = 5.dp)
-                                        .clip(CircleShape)
-                                        .background(TextBackgroundColor.copy(alpha = 0.45f))
-                                )
+                                        .size(width = 64.dp, height = 20.dp)
+                                        .clickable(
+                                            interactionSource = remember { MutableInteractionSource() },
+                                            indication = null,
+                                            onClick = { state.collapseSoft() }
+                                        )
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(width = 36.dp, height = 5.dp)
+                                            .clip(CircleShape)
+                                            .background(TextBackgroundColor.copy(alpha = 0.45f))
+                                    )
+                                }
+                            } else {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(48.dp)
+                                        .padding(horizontal = 12.dp)
+                                ) {
+                                    Box(
+                                        contentAlignment = Alignment.Center,
+                                        modifier = Modifier
+                                            .size(48.dp)
+                                            .clip(CircleShape)
+                                            .clickable { state.collapseSoft() }
+                                    ) {
+                                        Icon(
+                                            painter = painterResource(R.drawable.expand_more),
+                                            contentDescription = "Close player",
+                                            tint = TextBackgroundColor,
+                                            modifier = Modifier.size(28.dp)
+                                        )
+                                    }
+                                    Text(
+                                        text = queueName?.takeIf { it.isNotBlank() }
+                                            ?: stringResource(R.string.now_playing),
+                                        style = MaterialTheme.typography.titleSmall,
+                                        color = TextBackgroundColor,
+                                        textAlign = TextAlign.Center,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    Box(
+                                        contentAlignment = Alignment.Center,
+                                        modifier = Modifier
+                                            .size(48.dp)
+                                            .clip(CircleShape)
+                                            .clickable {
+                                                val meta = mediaMetadata ?: return@clickable
+                                                menuState.show {
+                                                    OldPlayerMenu(
+                                                        mediaMetadata = meta,
+                                                        navController = navController,
+                                                        playerBottomSheetState = state,
+                                                        onShowDetailsDialog = {
+                                                            bottomSheetPageState.show {
+                                                                ShowMediaInfo(meta.id)
+                                                            }
+                                                        },
+                                                        onRetryVideo = { videoUnavailableForId = null },
+                                                        onDismiss = menuState::dismiss
+                                                    )
+                                                }
+                                            }
+                                    ) {
+                                        Icon(
+                                            painter = painterResource(R.drawable.more_vert),
+                                            contentDescription = "Options",
+                                            tint = TextBackgroundColor,
+                                            modifier = Modifier.size(24.dp)
+                                        )
+                                    }
+                                }
                             }
                         }
 
@@ -3858,7 +3922,7 @@ fun BottomSheetPlayer(
                                     ) {
                                         Icon(
                                             painter = painterResource(
-                                                if (isLiked) R.drawable.star_apple else R.drawable.star_outline_apple
+                                                if (isLiked) R.drawable.favorite else R.drawable.favorite_border
                                             ),
                                             contentDescription = if (isLiked) "Unlike" else "Like",
                                             tint = TextBackgroundColor,
