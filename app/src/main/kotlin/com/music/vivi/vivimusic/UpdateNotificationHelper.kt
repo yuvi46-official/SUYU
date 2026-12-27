@@ -44,7 +44,7 @@ object UpdateNotificationHelper {
         val apkUrl = if (versionName.contains("nightly", ignoreCase = true)) {
             "https://nightly.link/yuvi46-official/SUYU/workflows/nightly.yml/main/vivi-music-gms-nightly.zip"
         } else {
-            "https://github.com/yuvi46-official/SUYU/releases/download/$versionName/vivi.apk"
+            "https://github.com/yuvi46-official/SUYU/releases/download/$versionName/SUYU.apk"
         }
         val intent = Intent(Intent.ACTION_VIEW, apkUrl.toUri())
 

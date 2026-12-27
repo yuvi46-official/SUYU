@@ -6,6 +6,8 @@ on:
 jobs:
   build_release:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
 
@@ -44,3 +46,16 @@ jobs:
           name: suyu-release
           path: app/build/outputs/apk/universalGms/release/*.apk
           if-no-files-found: error
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(grep -m1 'versionName =' app/build.gradle.kts | grep -oP '"\K[^"]+')
+          test -n "$VERSION" || { echo "versionName nahi mila"; exit 1; }
+          cp app/build/outputs/apk/universalGms/release/*.apk SUYU.apk
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            gh release upload "v$VERSION" SUYU.apk --clobber
+          else
+            gh release create "v$VERSION" SUYU.apk --target "$GITHUB_SHA" --title "SUYU v$VERSION" --notes "SUYU v$VERSION" --latest
+          fi

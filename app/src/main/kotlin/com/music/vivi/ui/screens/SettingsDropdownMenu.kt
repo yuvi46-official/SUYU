@@ -223,7 +223,7 @@ fun SettingsDropdownMenu(
                 val targetApkName = if (BuildConfig.FLAVOR.contains("foss", ignoreCase = true)) {
                     "izzydroid-universal-foss-release.apk"
                 } else {
-                    "vivi.apk"
+                    "SUYU.apk"
                 }
                 val shareUrl = "https://github.com/yuvi46-official/SUYU/releases/latest/download/$targetApkName"
                 val sendIntent = Intent(Intent.ACTION_SEND).apply {
