@@ -97,7 +97,7 @@ fun SettingsDropdownMenu(
     ) {
         // --- Section 1: Account, Sync & Integrations ---
         Surface(
-            shape = listItemShape(0, 5, 16.dp),
+            shape = listItemShape(0, 4, 16.dp),
             color = itemContainerColor,
             modifier = Modifier
                 .fillMaxWidth()
@@ -205,7 +205,7 @@ fun SettingsDropdownMenu(
         DropdownMenuIconItem(
             title = stringResource(R.string.integrations),
             icon = R.drawable.extension,
-            shape = listItemShape(2, 5, 16.dp),
+            shape = listItemShape(1, 4, 16.dp),
             containerColor = itemContainerColor,
             onClick = {
                 onDismissRequest()
@@ -214,9 +214,20 @@ fun SettingsDropdownMenu(
         )
 
         DropdownMenuIconItem(
+            title = stringResource(R.string.settings),
+            icon = R.drawable.settings,
+            shape = listItemShape(2, 4, 16.dp),
+            containerColor = itemContainerColor,
+            onClick = {
+                onDismissRequest()
+                onNavigate("settings")
+            }
+        )
+
+        DropdownMenuIconItem(
             title = stringResource(R.string.share),
             icon = R.drawable.share,
-            shape = listItemShape(2, 5, 16.dp),
+            shape = listItemShape(3, 4, 16.dp),
             containerColor = itemContainerColor,
             onClick = {
                 onDismissRequest()
@@ -233,48 +244,6 @@ fun SettingsDropdownMenu(
                 context.startActivity(Intent.createChooser(sendIntent, null))
             }
         )
-
-        DropdownMenuIconItem(
-            title = stringResource(R.string.settings),
-            icon = R.drawable.settings,
-            shape = listItemShape(2, 5, 16.dp),
-            containerColor = itemContainerColor,
-            onClick = {
-                onDismissRequest()
-                onNavigate("settings")
-            }
-        )
-        Surface(
-            shape = listItemShape(4, 5, 16.dp),
-            color = itemContainerColor,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 1.dp)
-        ) {
-            DropdownMenuItem(
-                text = {
-                    Text(
-                        text = stringResource(R.string.about),
-                        style = MaterialTheme.typography.bodyLarge
-                    )
-                },
-                leadingIcon = {
-                    Image(
-                        painter = painterResource(id = R.drawable.icon),
-                        contentDescription = null,
-                        modifier = Modifier
-                            .size(24.dp)
-                            .clip(CircleShape),
-                        contentScale = ContentScale.Crop
-                    )
-                },
-                onClick = {
-                    onDismissRequest()
-                    onNavigate("settings/about")
-                },
-                modifier = Modifier.height(48.dp)
-            )
-        }
     }
 }
 
