@@ -7,6 +7,11 @@
 
 package com.music.vivi.ui.screens.setup
 
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.material3.toShape
+import androidx.compose.material3.MaterialShapes
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.Image
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -1342,29 +1347,66 @@ fun SetupWizardScreen(
 
                             Spacer(Modifier.height(8.dp))
 
+                            val cookieShape = MaterialShapes.Cookie7Sided.toShape()
+
                             ExpressiveSettingGroup(
                                 items = listOf(
                                     Material3SettingsItem(
-                                        icon = painterResource(R.drawable.github),
                                         title = {
                                             Text(
-                                                text = stringResource(R.string.github_repository),
-                                                fontWeight = FontWeight.Bold,
-                                                fontFamily = GoogleSansFlex
+                                                text = stringResource(R.string.developer_name),
+                                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                                color = MaterialTheme.colorScheme.primary
                                             )
                                         },
                                         description = {
-                                            Text(
-                                                text = stringResource(R.string.view_source_code),
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            Surface(
+                                                modifier = Modifier.padding(top = 4.dp),
+                                                shape = CircleShape,
+                                                color = MaterialTheme.colorScheme.secondaryContainer,
+                                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                            ) {
+                                                Row(
+                                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                ) {
+                                                    Box(
+                                                        modifier = Modifier
+                                                            .size(16.dp)
+                                                            .clip(cookieShape)
+                                                            .background(MaterialTheme.colorScheme.secondary),
+                                                        contentAlignment = Alignment.Center
+                                                    ) {
+                                                        Icon(
+                                                            painter = painterResource(R.drawable.check),
+                                                            contentDescription = null,
+                                                            tint = MaterialTheme.colorScheme.onSecondary,
+                                                            modifier = Modifier.size(10.dp)
+                                                        )
+                                                    }
+                                                    Spacer(modifier = Modifier.width(6.dp))
+                                                    Text(
+                                                        text = stringResource(R.string.app_developer),
+                                                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                                                    )
+                                                }
+                                            }
+                                        },
+                                        leadingContent = {
+                                            Image(
+                                                painter = painterResource(R.drawable.dev),
+                                                contentDescription = null,
+                                                modifier = Modifier
+                                                    .size(24.dp)
+                                                    .clip(cookieShape),
+                                                contentScale = ContentScale.Crop
                                             )
                                         },
                                         onClick = {
-                                            uriHandler.safeOpenUri(context, "https://github.com/yuvi46-official/SUYU")
+                                            uriHandler.safeOpenUri(context, "https://github.com/yuvi46-official")
                                         },
                                         isExternalLink = true
-                                    ),
-
+                                    )
                                 )
                             )
 
