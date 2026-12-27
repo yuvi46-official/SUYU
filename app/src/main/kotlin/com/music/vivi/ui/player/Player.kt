@@ -1943,25 +1943,6 @@ fun BottomSheetPlayer(
                                 .size(30.dp)
                                 .clip(CircleShape)
                                 .background(TextBackgroundColor.copy(alpha = 0.14f))
-                                .clickable {
-                                    showInlineLyrics = !showInlineLyrics
-                                    if (showInlineLyrics) showInlineQueue = false
-                                },
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.lyrics_apple),
-                                contentDescription = stringResource(R.string.lyrics),
-                                tint = TextBackgroundColor,
-                                modifier = Modifier.size(18.dp),
-                            )
-                        }
-
-                        Box(
-                            contentAlignment = Alignment.Center,
-                            modifier = Modifier
-                                .size(30.dp)
-                                .clip(CircleShape)
-                                .background(TextBackgroundColor.copy(alpha = 0.14f))
                                 .clickable(
                                     enabled = !showInlineLyrics && !showInlineQueue,
                                     interactionSource = remember { MutableInteractionSource() },
@@ -2751,8 +2732,8 @@ fun BottomSheetPlayer(
                     .padding(horizontal = PlayerHorizontalPadding)
                     .padding(bottom = 12.dp)
             ) {
-                // lyrics button: only to close the lyrics / queue view
-                if (showInlineLyrics || showInlineQueue) {
+                // lyrics button: sirf landscape me
+                if (LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE) {
                                     // Left: Lyrics
                                     Box(
                                         contentAlignment = Alignment.Center,
@@ -2776,35 +2757,6 @@ fun BottomSheetPlayer(
                                         )
                                     }
                 }
-
-                                    // Right: Queue
-                                    Box(
-                                        contentAlignment = Alignment.Center,
-                                        modifier = Modifier
-                                            .size(32.dp)
-                                            .clickable(
-                                                interactionSource = remember { MutableInteractionSource() },
-                                                indication = null,
-                                                onClick = {
-                                                    if (useNewPlayerDesign) {
-                                                        queueSheetState.expandSoft()
-                                                    } else {
-                                                        val next = !showInlineQueue
-                                                        showInlineQueue = next
-                                                        if (next) showInlineLyrics = false
-                                                    }
-                                                }
-                                            )
-                                    ) {
-                                        Icon(
-                                            painter = painterResource(R.drawable.apple_queue),
-                                            contentDescription = stringResource(R.string.queue),
-                                            tint = if (if (useNewPlayerDesign) queueSheetState.isExpanded else showInlineQueue) textButtonColor else textButtonColor.copy(alpha = 0.5f),
-                                            modifier = Modifier.size(28.dp)
-                                        )
-                                    }
-
-                Spacer(Modifier.weight(1f))
 
                                     // Center: Audio Device / Routing
                                     val isConnected = bluetoothDeviceName != null
@@ -2869,8 +2821,43 @@ fun BottomSheetPlayer(
                                             textAlign = TextAlign.Center
                                         )
                                     }
+
+                Spacer(Modifier.weight(1f))
+
+                                    // Right: Queue
+                                    Box(
+                                        contentAlignment = Alignment.Center,
+                                        modifier = Modifier
+                                            .size(32.dp)
+                                            .clickable(
+                                                interactionSource = remember { MutableInteractionSource() },
+                                                indication = null,
+                                                onClick = {
+                                                    if (useNewPlayerDesign) {
+                                                        queueSheetState.expandSoft()
+                                                    } else {
+                                                        val next = !showInlineQueue
+                                                        showInlineQueue = next
+                                                        if (next) showInlineLyrics = false
+                                                    }
+                                                }
+                                            )
+                                    ) {
+                                        Icon(
+                                            painter = painterResource(R.drawable.apple_queue),
+                                            contentDescription = stringResource(R.string.queue),
+                                            tint = if (if (useNewPlayerDesign) queueSheetState.isExpanded else showInlineQueue) textButtonColor else textButtonColor.copy(alpha = 0.5f),
+                                            modifier = Modifier.size(28.dp)
+                                        )
+                                    }
                                 }
         }
+        // BottomSheet ke back handler ke baad register hota hai, isliye pehle yahi chalega
+        BackHandler(enabled = (showInlineLyrics || showInlineQueue) && !useNewPlayerDesign) {
+            showInlineLyrics = false
+            showInlineQueue = false
+        }
+
         val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
         val isOldPlayerPortrait = !useNewPlayerDesign && !isLandscape
         val screenHeight = LocalConfiguration.current.screenHeightDp.dp
@@ -2918,7 +2905,7 @@ fun BottomSheetPlayer(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Spacer(Modifier.height(44.dp))
+                        Spacer(Modifier.height(24.dp))
                         oldPlaybackControlsContent()
                     }
                 }

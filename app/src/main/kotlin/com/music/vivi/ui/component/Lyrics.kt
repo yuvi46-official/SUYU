@@ -217,6 +217,7 @@ import com.music.vivi.constants.TranslateModeKey
 import com.music.vivi.constants.DeeplFormalityKey
 import com.music.vivi.constants.PlayerBackgroundStyleKey
 import com.music.vivi.db.entities.LyricsEntity.Companion.LYRICS_NOT_FOUND
+import com.music.vivi.lyrics.HindiRomanizer
 import com.music.vivi.lyrics.LyricsEntry
 import com.music.vivi.lyrics.LyricsUtils.findCurrentLineIndex
 import com.music.vivi.lyrics.LyricsUtils.findActiveLineIndices
@@ -342,7 +343,10 @@ fun Lyrics(
     val lyricsEntity by playerConnection.currentLyrics.collectAsState(initial = null)
     val currentSong by playerConnection.currentSong.collectAsState(initial = null)
     val isPlaying by playerConnection.isPlaying.collectAsState()
-    val lyrics = remember(lyricsEntity) { lyricsEntity?.lyrics?.replace("\uFEFF", "")?.trim() }
+    val lyrics = remember(lyricsEntity) {
+        // Hindi (Devanagari) lyrics Hinglish me
+        lyricsEntity?.lyrics?.replace("\uFEFF", "")?.trim()?.let { HindiRomanizer.romanize(it) }
+    }
 
     val playerBackground by rememberEnumPreference(
         key = PlayerBackgroundStyleKey,

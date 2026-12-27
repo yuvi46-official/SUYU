@@ -7,11 +7,9 @@ package com.music.vivi.ui.player
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -21,6 +19,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -32,6 +31,7 @@ import com.music.vivi.LocalDatabase
 import com.music.vivi.LocalPlayerConnection
 import com.music.vivi.db.entities.LyricsEntity
 import com.music.vivi.di.LyricsHelperEntryPoint
+import com.music.vivi.lyrics.HindiRomanizer
 import com.music.vivi.lyrics.LyricsUtils
 import com.music.vivi.models.MediaMetadata
 import dagger.hilt.android.EntryPointAccessors
@@ -53,7 +53,9 @@ fun MiniLyrics(
     val context = LocalContext.current
     val currentLyrics by playerConnection.currentLyrics.collectAsState(initial = null)
     val currentSong by playerConnection.currentSong.collectAsState(initial = null)
-    val text = currentLyrics?.lyrics?.trim()
+    val text = remember(currentLyrics) {
+        currentLyrics?.lyrics?.trim()?.let { HindiRomanizer.romanize(it) }
+    }
 
     LaunchedEffect(mediaMetadata?.id, currentLyrics) {
         val meta = mediaMetadata ?: return@LaunchedEffect
@@ -89,44 +91,33 @@ fun MiniLyrics(
         derivedStateOf { LyricsUtils.findCurrentLineIndex(lines, position() + offset) }
     }
 
-    val shown = when {
-        synced -> listOf(
-            lines.getOrNull(index - 1)?.text.orEmpty(),
-            lines.getOrNull(index)?.text ?: "\u266A",
-            lines.getOrNull(index + 1)?.text.orEmpty()
-        )
-        available -> {
-            val plain = text!!.lines().filter { it.isNotBlank() }.take(3)
-            List(3) { plain.getOrNull(it).orEmpty() }
-        }
-        text == LyricsEntity.LYRICS_NOT_FOUND -> listOf("", "Lyrics not found", "")
-        else -> listOf("", "", "")
+    val line = when {
+        synced -> lines.getOrNull(index)?.text ?: "\u266A"
+        available -> text!!.lines().firstOrNull { it.isNotBlank() }.orEmpty()
+        text == LyricsEntity.LYRICS_NOT_FOUND -> "Lyrics not found"
+        else -> "\u266A"
     }
 
-    Column(
-        verticalArrangement = Arrangement.Center,
+    Box(
+        contentAlignment = Alignment.CenterStart,
         modifier = modifier
             .fillMaxWidth()
-            .height(66.dp)
+            .height(30.dp)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
                 onClick = onClick
             )
     ) {
-        shown.forEachIndexed { i, line ->
-            val current = i == 1
-            Text(
-                text = line,
-                style = MaterialTheme.typography.bodyMedium,
-                fontSize = if (current) 15.sp else 12.sp,
-                lineHeight = if (current) 22.sp else 20.sp,
-                fontWeight = if (current) FontWeight.Bold else FontWeight.Normal,
-                color = if (current) color else color.copy(alpha = 0.45f),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(vertical = 0.dp)
-            )
-        }
+        Text(
+            text = line,
+            style = MaterialTheme.typography.bodyMedium,
+            fontSize = 15.sp,
+            lineHeight = 22.sp,
+            fontWeight = FontWeight.Bold,
+            color = color,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
