@@ -1162,7 +1162,7 @@ class MainActivity : ComponentActivity() {
                                             }
                                             blurModifier.windowInsetsPadding(
                                                 if (showRail) {
-                                                    WindowInsets(left = NavigationBarHeight)
+                                                    WindowInsets(left = 80.dp)
                                                         .add(cutoutInsets.only(WindowInsetsSides.Start))
                                                 } else {
                                                     cutoutInsets.only(WindowInsetsSides.Start + WindowInsetsSides.End)
