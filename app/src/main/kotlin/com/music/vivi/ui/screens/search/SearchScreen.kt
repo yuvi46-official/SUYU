@@ -15,6 +15,7 @@ import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.widget.Toast
 import androidx.activity.compose.LocalActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateContentSize
@@ -207,6 +208,7 @@ fun SearchScreen(
     var isFirstLaunch by rememberSaveable { mutableStateOf(true) }
 
     var searchActive by rememberSaveable { mutableStateOf(false) }
+    var reopenHistory by rememberSaveable { mutableStateOf(false) }
     var isNavigatingToResults by remember { mutableStateOf(false) }
     var lastSubmittedQuery by remember { mutableStateOf("") }
     var lastSubmittedAtMs by remember { mutableStateOf(0L) }
@@ -229,6 +231,21 @@ fun SearchScreen(
         animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
         label = "SearchBarVerticalPadding"
     )
+
+    // Result se Back aane par: khaali bar aur history khuli
+    LaunchedEffect(Unit) {
+        if (reopenHistory) {
+            reopenHistory = false
+            isNavigatingToResults = false
+            query = TextFieldValue("")
+            searchActive = true
+        }
+    }
+
+    BackHandler(enabled = searchActive) {
+        searchActive = false
+        query = TextFieldValue("")
+    }
 
     LaunchedEffect(clearFocusRequestCount) {
         if (clearFocusRequestCount > 0) {
@@ -259,6 +276,7 @@ fun SearchScreen(
             }
 
             null -> {
+                reopenHistory = true
                 navController.navigate("search/${URLEncoder.encode(searchQuery, "UTF-8")}")
             }
         }
@@ -320,127 +338,37 @@ fun SearchScreen(
 
     Scaffold(
         topBar = {
-            Row(
-                verticalAlignment = Alignment.Bottom,
-                horizontalArrangement = Arrangement.spacedBy(3.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(
-                        horizontal = searchBarHorizontalPadding.coerceAtLeast(0.dp),
-                        vertical = searchBarVerticalPadding.coerceAtLeast(0.dp),
-                    )
-            ) {
-                SearchBar(
-                    query = query.text,
-                    onQueryChange = { query = TextFieldValue(it) },
-                    onSearch = { submitSearch(it) },
-                    active = searchActive,
-                    onActiveChange = { nextActive ->
-                        if (nextActive && isNavigatingToResults) {
-                            keyboardController?.hide()
-                            clearFocusRequestCount++
-                        } else {
-                            searchActive = nextActive
-                            if (!nextActive) {
-                                keyboardController?.hide()
-                                clearFocusRequestCount++
-                            }
-                        }
-                    },
-                    shape = if (searchActive) {
-                        SearchBarDefaults.inputFieldShape
+            SuyuSearchBar(
+                query = query,
+                onQueryChange = { query = it },
+                active = searchActive,
+                onActivate = {
+                    isNavigatingToResults = false
+                    searchActive = true
+                },
+                onBack = {
+                    searchActive = false
+                    query = TextFieldValue("")
+                },
+                onSearch = { submitSearch(it) },
+                onMic = {
+                    if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                        beginVoiceListening()
                     } else {
-                        RoundedCornerShape(topStart = 28.dp, bottomStart = 28.dp, topEnd = 6.dp, bottomEnd = 6.dp)
-                    },
-                    placeholder = {
-                        DynamicSearchPlaceholder(
-                            searchSource = SearchSource.ONLINE,
-                            style = TextStyle(
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                                fontSize = 16.sp
-                            )
+                        micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                    }
+                },
+                pureBlack = pureBlack,
+                placeholder = {
+                    DynamicSearchPlaceholder(
+                        searchSource = SearchSource.ONLINE,
+                        style = TextStyle(
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                            fontSize = 14.sp
                         )
-                    },
-                    leadingIcon = {
-                        IconButton(onClick = {
-                            if (searchActive) {
-                                searchActive = false
-                                keyboardController?.hide()
-                                clearFocusRequestCount++
-                                query = TextFieldValue("") // Clear text when dismissing search
-                            } else {
-                                isNavigatingToResults = false
-                                searchActive = true // Focus search instead of navigating back
-                            }
-                        }) {
-                            Icon(
-                                painter = painterResource(if (searchActive) R.drawable.arrow_back else R.drawable.search),
-                                contentDescription = if (searchActive) stringResource(R.string.dismiss) else null,
-                                tint = MaterialTheme.colorScheme.onSurface
-                            )
-                        }
-                    },
-                    trailingIcon = {
-                        if (searchActive && query.text.isNotEmpty()) {
-                            IconButton(onClick = { query = TextFieldValue("") }) {
-                                Icon(
-                                    painter = painterResource(R.drawable.close),
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurface
-                                )
-                            }
-                        }
-                    },
-                    colors = SearchBarDefaults.colors(
-                        containerColor = if (pureBlack) MaterialTheme.colorScheme.primary.copy(alpha = 0.15f) else MaterialTheme.colorScheme.surfaceContainerHigh
-                    ),
-                    modifier = Modifier.weight(1f)
-                ) {
-                    OnlineSearchScreen(
-                        query = query.text,
-                        onQueryChange = { query = it },
-                        navController = navController,
-                        onSearch = { submitSearch(it) },
-                        onDismiss = {
-                            searchActive = false
-                            keyboardController?.hide()
-                            clearFocusRequestCount++
-                        },
-                        pureBlack = pureBlack
                     )
                 }
-
-                AnimatedVisibility(
-                    visible = !searchActive,
-                    enter = fadeIn() + expandHorizontally(),
-                    exit = fadeOut() + shrinkHorizontally()
-                ) {
-                    Surface(
-                        onClick = {
-                            if (query.text.isNotEmpty()) {
-                                query = TextFieldValue("")
-                            } else if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
-                                beginVoiceListening()
-                            } else {
-                                micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
-                            }
-                        },
-                        shape = RoundedCornerShape(topStart = 6.dp, bottomStart = 6.dp, topEnd = 28.dp, bottomEnd = 28.dp),
-                        color = MaterialTheme.colorScheme.secondaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                        modifier = Modifier
-                            .windowInsetsPadding(SearchBarDefaults.windowInsets.only(WindowInsetsSides.Top))
-                            .size(SearchBarDefaults.InputFieldHeight)
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                painter = painterResource(if (query.text.isNotEmpty()) R.drawable.close else R.drawable.mic),
-                                contentDescription = if (query.text.isNotEmpty()) null else stringResource(R.string.voice_search)
-                            )
-                        }
-                    }
-                }
-            }
+            )
         },
         containerColor = if (pureBlack) Color.Black else MaterialTheme.colorScheme.background
     ) { paddingValues ->
@@ -449,7 +377,16 @@ fun SearchScreen(
                 .padding(top = paddingValues.calculateTopPadding())
                 .fillMaxSize()
         ) {
-            if (!searchActive) {
+            if (searchActive) {
+                OnlineSearchScreen(
+                    query = query.text,
+                    onQueryChange = { query = it },
+                    navController = navController,
+                    onSearch = { submitSearch(it) },
+                    onDismiss = { searchActive = false },
+                    pureBlack = pureBlack
+                )
+            } else {
                 val bottomPadding = LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding()
                 val pullToRefreshState = rememberPullToRefreshState()
                 val isRefreshing = isChartsLoading && suggestionSongs.isNotEmpty()

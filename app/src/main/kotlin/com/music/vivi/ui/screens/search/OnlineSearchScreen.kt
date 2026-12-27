@@ -5,6 +5,15 @@
 
 package com.music.vivi.ui.screens.search
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -143,6 +152,24 @@ fun OnlineSearchScreen(
         }
     }
 
+    var confirmClear by rememberSaveable { mutableStateOf(false) }
+    if (confirmClear) {
+        AlertDialog(
+            onDismissRequest = { confirmClear = false },
+            title = { Text("Clear search history?") },
+            text = { Text("Saari purani searches mit jayengi.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmClear = false
+                    database.query { clearSearchHistory() }
+                }) { Text("Clear all", color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmClear = false }) { Text("Cancel") }
+            }
+        )
+    }
+
     LazyColumn(
         state = lazyListState,
         contentPadding = LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Bottom).asPaddingValues(),
@@ -235,26 +262,77 @@ fun OnlineSearchScreen(
             }
         }
 
+        // Clear all sirf tab, jab kuch type nahi kiya
+        val showClearAll = query.isEmpty()
+
         itemsIndexed(viewState.history, key = { index, it -> "history_${it.id}_${it.query}_$index" }) { index, history ->
-            SuggestionItem(
-                query = history.query,
-                online = false,
-                shape = getGroupedShape(index, viewState.history.size),
-                onClick = {
-                    onSearch(history.query)
-                    onDismiss()
-                },
-                onDelete = {
-                    database.query {
-                        delete(history)
+            val top = if (index == 0) 16.dp else 0.dp
+            val bottom = if (!showClearAll && index == viewState.history.lastIndex) 16.dp else 0.dp
+            Column(
+                modifier = Modifier
+                    .animateItem()
+                    .padding(horizontal = 16.dp)
+                    .clip(RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom))
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                        .clickable {
+                            onSearch(history.query)
+                            onDismiss()
+                        }
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.history),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(horizontal = 14.dp).size(18.dp)
+                    )
+                    Text(
+                        text = history.query,
+                        style = MaterialTheme.typography.bodyMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                    IconButton(onClick = { database.query { delete(history) } }) {
+                        Icon(
+                            painter = painterResource(R.drawable.close),
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp).alpha(0.5f)
+                        )
                     }
-                },
-                onFillTextField = {
-                    onQueryChange(TextFieldValue(history.query, TextRange(history.query.length)))
-                },
-                modifier = Modifier.animateItem(),
-                pureBlack = pureBlack
-            )
+                }
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+            }
+        }
+
+        if (showClearAll && viewState.history.isNotEmpty()) {
+            item(key = "history_clear_all") {
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .animateItem()
+                        .padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(bottomStart = 16.dp, bottomEnd = 16.dp))
+                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                        .clickable {
+                            keyboardController?.hide()
+                            confirmClear = true
+                        }
+                        .height(48.dp)
+                ) {
+                    Text(
+                        text = "Clear all history",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+            }
         }
 
         if (viewState.history.isNotEmpty() && viewState.suggestions.isNotEmpty()) {

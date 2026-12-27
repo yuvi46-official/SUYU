@@ -432,156 +432,49 @@ fun OnlineSearchResult(
 
     Scaffold(
         topBar = {
-            Row(
-                verticalAlignment = Alignment.Bottom,
-                horizontalArrangement = Arrangement.spacedBy(3.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(
-                        horizontal = searchBarHorizontalPadding.coerceAtLeast(0.dp),
-                        vertical = searchBarVerticalPadding.coerceAtLeast(0.dp),
-                    )
-            ) {
-                SearchBar(
-                    query = query.text,
-                    onQueryChange = { newText ->
-                        query = TextFieldValue(newText, TextRange(newText.length))
-                    },
-                    onSearch = { searchQuery ->
-                        onSearch(searchQuery)
-                    },
-                    active = searchActive,
-                    onActiveChange = { nextActive ->
-                        if (nextActive) {
-                            if (userRequestedSearch) {
-                                searchActive = true
-                            } else {
-                                // Reject stray OS/window focus activation asynchronously to avoid
-                                // re-entrant FocusTransactionManager crashes inside onFocusChanged.
-                                keyboardController?.hide()
-                                clearFocusRequestCount++
-                            }
-                        } else {
-                            dismissSearchBar()
-                        }
-                    },
-                    shape = if (searchActive) {
-                        SearchBarDefaults.inputFieldShape
+            SuyuSearchBar(
+                query = query,
+                onQueryChange = { query = it },
+                active = searchActive,
+                onActivate = {
+                    userRequestedSearch = true
+                    searchActive = true
+                },
+                onBack = {
+                    dismissSearchBar()
+                },
+                onSearch = { onSearch(it) },
+                onMic = {
+                    if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                        beginVoiceListening()
                     } else {
-                        RoundedCornerShape(topStart = 28.dp, bottomStart = 28.dp, topEnd = 6.dp, bottomEnd = 6.dp)
-                    },
-                    placeholder = {
-                        Text(
-                            text = stringResource(R.string.search_yt_music),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    },
-                    leadingIcon = {
-                        IconButton(
-                            onClick = {
-                                if (searchActive) {
-                                    dismissSearchBar()
-                                } else {
-                                    userRequestedSearch = true
-                                    searchActive = true
-                                }
-                            }
-                        ) {
-                            Icon(
-                                painter = painterResource(
-                                    if (searchActive) R.drawable.arrow_back else R.drawable.search
-                                ),
-                                contentDescription = if (searchActive) stringResource(R.string.dismiss) else null,
-                                tint = MaterialTheme.colorScheme.onSurface
-                            )
-                        }
-                    },
-                    trailingIcon = {
-                        if (searchActive && query.text.isNotEmpty()) {
-                            IconButton(
-                                onClick = {
-                                    query = TextFieldValue("")
-                                    if (!searchActive) {
-                                        userRequestedSearch = false
-                                    }
-                                }
-                            ) {
-                                Icon(
-                                    painter = painterResource(R.drawable.close),
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurface
-                                )
-                            }
-                        }
-                    },
-                    colors = SearchBarDefaults.colors(
-                        containerColor = if (pureBlack)
-                            MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
-                        else
-                            MaterialTheme.colorScheme.surfaceContainerHigh
-                    ),
-                    modifier = Modifier
-                        .weight(1f)
-                        .pointerInput(Unit) {
-                            awaitEachGesture {
-                                awaitFirstDown(
-                                    requireUnconsumed = false,
-                                    pass = PointerEventPass.Initial
-                                )
-                                userRequestedSearch = true
-                            }
-                        }
-                ) {
-                    // Content shown inside the SearchBar when active (expanded):
-                    // reuses the same OnlineSearchScreen suggestion list
-                    OnlineSearchScreen(
-                        query = query.text,
-                        onQueryChange = { query = it },
-                        navController = navController,
-                        onSearch = { searchQuery ->
-                            onSearch(searchQuery)
-                        },
-                        onDismiss = { dismissSearchBar() },
-                        pureBlack = pureBlack
+                        micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                    }
+                },
+                pureBlack = pureBlack,
+                placeholder = {
+                    Text(
+                        text = stringResource(R.string.search_yt_music),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-
-                AnimatedVisibility(
-                    visible = !searchActive,
-                    enter = fadeIn() + expandHorizontally(),
-                    exit = fadeOut() + shrinkHorizontally()
-                ) {
-                    Surface(
-                        onClick = {
-                            if (query.text.isNotEmpty()) {
-                                query = TextFieldValue("")
-                            } else if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
-                                beginVoiceListening()
-                            } else {
-                                micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
-                            }
-                        },
-                        shape = RoundedCornerShape(topStart = 6.dp, bottomStart = 6.dp, topEnd = 28.dp, bottomEnd = 28.dp),
-                        color = MaterialTheme.colorScheme.secondaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                        modifier = Modifier
-                            .windowInsetsPadding(SearchBarDefaults.windowInsets.only(WindowInsetsSides.Top))
-                            .size(SearchBarDefaults.InputFieldHeight)
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                painter = painterResource(if (query.text.isNotEmpty()) R.drawable.close else R.drawable.mic),
-                                contentDescription = if (query.text.isNotEmpty()) null else stringResource(R.string.voice_search)
-                            )
-                        }
-                    }
-                }
-            }
+            )
         },
         containerColor = if (pureBlack) Color.Black else MaterialTheme.colorScheme.background
     ) { paddingValues ->
-        Column(
+        if (searchActive) {
+            Box(modifier = Modifier.padding(top = paddingValues.calculateTopPadding()).fillMaxSize()) {
+                OnlineSearchScreen(
+                    query = query.text,
+                    onQueryChange = { query = it },
+                    navController = navController,
+                    onSearch = { onSearch(it) },
+                    onDismiss = { dismissSearchBar() },
+                    pureBlack = pureBlack
+                )
+            }
+        } else Column(
             modifier = Modifier
                 .padding(top = paddingValues.calculateTopPadding())
                 .fillMaxSize()
