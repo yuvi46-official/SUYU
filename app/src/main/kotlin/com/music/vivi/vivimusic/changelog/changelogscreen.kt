@@ -6,6 +6,7 @@ package com.music.vivi.vivimusic.changelog
 
 
 
+import com.music.vivi.ui.component.SuyuRefreshIndicator
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -560,7 +561,7 @@ fun ChangelogScreen(
                         scaleY = scaleFraction()
                     }
             ) {
-                PullToRefreshDefaults.LoadingIndicator(state = pullToRefreshState, isRefreshing = isRefreshing)
+                SuyuRefreshIndicator(state = pullToRefreshState, isRefreshing = isRefreshing)
             }
         }
     }

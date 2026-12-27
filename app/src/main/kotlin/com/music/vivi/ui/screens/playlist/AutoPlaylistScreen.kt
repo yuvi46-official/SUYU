@@ -5,6 +5,7 @@
 
 package com.music.vivi.ui.screens.playlist
 
+import com.music.vivi.ui.component.SuyuRefreshIndicator
 import android.content.res.Configuration
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -630,7 +631,7 @@ fun AutoPlaylistScreen(
         }
 
         if (canRefresh) {
-            Indicator(
+            SuyuRefreshIndicator(
                 isRefreshing = isRefreshing,
                 state = pullRefreshState,
                 modifier = Modifier

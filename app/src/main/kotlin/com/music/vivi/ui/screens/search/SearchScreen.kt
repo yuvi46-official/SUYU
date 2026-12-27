@@ -5,6 +5,7 @@
 
 package com.music.vivi.ui.screens.search
 
+import com.music.vivi.ui.component.SuyuRefreshIndicator
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -458,7 +459,7 @@ fun SearchScreen(
                     onRefresh = { chartsViewModel.loadCharts() },
                     state = pullToRefreshState,
                     indicator = {
-                        PullToRefreshDefaults.LoadingIndicator(
+                        SuyuRefreshIndicator(
                             state = pullToRefreshState,
                             isRefreshing = isRefreshing,
                             modifier = Modifier.align(Alignment.TopCenter),

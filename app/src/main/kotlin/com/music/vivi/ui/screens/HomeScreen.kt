@@ -5,6 +5,7 @@
 
 package com.music.vivi.ui.screens
 
+import com.music.vivi.ui.component.SuyuLoader
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -751,13 +752,13 @@ fun HomeScreen(
             if (animatedFraction > 0.001f) {
                 val yOffset = lerp(-indicatorHeightPx, topInsetPx, animatedFraction)
                 if (isRefreshing) {
-                    ContainedLoadingIndicator(
+                    SuyuLoader(
                         modifier = Modifier
                             .align(Alignment.TopCenter)
                             .offset { IntOffset(0, yOffset.toInt()) }
                     )
                 } else {
-                    ContainedLoadingIndicator(
+                    SuyuLoader(
                         progress = { pullRefreshState.distanceFraction.coerceIn(0f, 1f) },
                         modifier = Modifier
                             .align(Alignment.TopCenter)
