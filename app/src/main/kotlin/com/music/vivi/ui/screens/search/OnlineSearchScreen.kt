@@ -156,16 +156,16 @@ fun OnlineSearchScreen(
     if (confirmClear) {
         AlertDialog(
             onDismissRequest = { confirmClear = false },
-            title = { Text("Clear search history?") },
-            text = { Text("Saari purani searches mit jayengi.") },
+            title = { Text(stringResource(R.string.clear_search_history)) },
+            text = { Text(stringResource(R.string.clear_search_history_confirm)) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmClear = false
                     database.query { clearSearchHistory() }
-                }) { Text("Clear all", color = MaterialTheme.colorScheme.error) }
+                }) { Text(stringResource(android.R.string.ok), color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = {
-                TextButton(onClick = { confirmClear = false }) { Text("Cancel") }
+                TextButton(onClick = { confirmClear = false }) { Text(stringResource(R.string.cancel)) }
             }
         )
     }
@@ -327,7 +327,7 @@ fun OnlineSearchScreen(
                         .height(48.dp)
                 ) {
                     Text(
-                        text = "Clear all history",
+                        text = stringResource(R.string.clear_search_history),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.error
                     )

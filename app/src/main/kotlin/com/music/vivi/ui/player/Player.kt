@@ -2774,7 +2774,7 @@ fun BottomSheetPlayer(
                                             else -> R.drawable.headphones_apple
                                         }
                                     } else {
-                                        R.drawable.airplay_audio
+                                        R.drawable.phone_android
                                     }
 
                                     Column(
@@ -3308,7 +3308,7 @@ fun BottomSheetPlayer(
                                         else -> R.drawable.headphones_apple
                                     }
                                 } else {
-                                    R.drawable.airplay_audio
+                                    R.drawable.phone_android
                                 }
 
                                 Column(
