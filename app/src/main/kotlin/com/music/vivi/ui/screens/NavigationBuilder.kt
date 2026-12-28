@@ -5,6 +5,7 @@
 
 package com.music.vivi.ui.screens
 
+import androidx.compose.foundation.layout.windowInsetsPadding
 import android.app.Activity
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -143,6 +144,16 @@ fun NavGraphBuilder.navigationBuilder(
 
     composable("mood_and_genres") {
         MoodAndGenresScreen(navController, scrollBehavior)
+    }
+
+    composable("suyu_account") {
+        com.music.vivi.ui.screens.account.SuyuAccountScreen(
+            onDone = { navController.navigateUp() },
+            skipLabel = "Not now",
+            modifier = androidx.compose.ui.Modifier.windowInsetsPadding(
+                com.music.vivi.LocalPlayerAwareWindowInsets.current
+            )
+        )
     }
 
     composable("account") {

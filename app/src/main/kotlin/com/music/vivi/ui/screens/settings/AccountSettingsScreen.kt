@@ -112,6 +112,23 @@ fun AccountSettingsScreen(
         )
         Spacer(Modifier.height(16.dp))
 
+            Surface(
+                onClick = { navController.navigate("suyu_account") },
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp),
+                color = MaterialTheme.colorScheme.secondaryContainer,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                val suyuContext = androidx.compose.ui.platform.LocalContext.current
+                Column(modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp)) {
+                    Text(text = "SUYU Account", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        text = com.music.vivi.account.SuyuAuth.email(suyuContext) ?: "Sign in or create an account",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+
             if (isLoggedIn) {
                 Surface(
                     onClick = { navController.navigate("account") },

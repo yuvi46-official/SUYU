@@ -7,6 +7,10 @@
 
 package com.music.vivi.ui.screens.setup
 
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
+import com.music.vivi.ui.screens.account.SuyuAccountScreen
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.material3.toShape
 import androidx.compose.material3.MaterialShapes
@@ -195,6 +199,16 @@ fun SetupWizardScreen(
     val uriHandler = LocalUriHandler.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val scope = rememberCoroutineScope()
+
+    var askSuyuLogin by rememberSaveable { mutableStateOf(false) }
+    if (askSuyuLogin) {
+        SuyuAccountScreen(
+            onDone = onFinished,
+            skipLabel = "Continue without account",
+            modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing)
+        )
+        return
+    }
 
     var currentStep by rememberSaveable { mutableIntStateOf(0) }
     var showLanguage by rememberSaveable { mutableStateOf(false) }
@@ -1554,7 +1568,7 @@ fun SetupWizardScreen(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             FilledTonalButton(
-                                onClick = onFinished,
+                                onClick = { askSuyuLogin = true },
                                 modifier = Modifier
                                     .weight(1f)
                                     .height(56.dp),
@@ -1573,7 +1587,7 @@ fun SetupWizardScreen(
                                 )
                             }
                             Button(
-                                onClick = onFinished,
+                                onClick = { askSuyuLogin = true },
                                 modifier = Modifier.size(56.dp),
                                 shapes = ButtonDefaults.shapes(
                                     shape = RoundedCornerShape(20.dp),

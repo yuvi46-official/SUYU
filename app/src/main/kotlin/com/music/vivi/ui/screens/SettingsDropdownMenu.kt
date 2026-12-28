@@ -136,11 +136,7 @@ fun SettingsDropdownMenu(
                 },
                 onClick = {
                     onDismissRequest()
-                    if (isLoggedIn) {
-                        onNavigate("settings/account")
-                    } else {
-                        onNavigate("login")
-                    }
+                    onNavigate("settings/account")
                 },
                 modifier = Modifier.height(48.dp)
             )
