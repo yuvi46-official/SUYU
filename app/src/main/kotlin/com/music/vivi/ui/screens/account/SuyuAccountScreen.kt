@@ -66,6 +66,8 @@ fun SuyuAccountScreen(
     var password by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
+    var syncStatus by remember { mutableStateOf<String?>(null) }
+    var syncing by remember { mutableStateOf(false) }
 
     BackHandler(enabled = creating != null && signedInAs == null) {
         creating = null
@@ -91,6 +93,7 @@ fun SuyuAccountScreen(
             error = result
             if (result == null) {
                 password = ""
+                com.music.vivi.account.SuyuSync.start(context)
                 onDone()
                 signedInAs = SuyuAuth.email(context)
             }
@@ -139,6 +142,22 @@ fun SuyuAccountScreen(
             when {
                 signedInAs != null -> {
                     Button(onClick = onDone, modifier = wide) { Text("Continue") }
+                    Spacer(Modifier.height(12.dp))
+                    FilledTonalButton(
+                        enabled = !syncing,
+                        onClick = {
+                            syncing = true
+                            scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                                syncStatus = com.music.vivi.account.SuyuSync.sync(context.applicationContext)
+                                syncing = false
+                            }
+                        },
+                        modifier = wide
+                    ) { Text(if (syncing) "Syncing..." else "Sync now") }
+                    syncStatus?.let {
+                        Spacer(Modifier.height(8.dp))
+                        Text(it, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                     TextButton(onClick = {
                         scope.launch {
                             signedInAs = null

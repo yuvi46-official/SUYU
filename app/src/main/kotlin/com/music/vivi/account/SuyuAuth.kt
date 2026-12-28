@@ -57,12 +57,7 @@ object SuyuAuth {
                         ?: "Something went wrong ($code)"
                 !json.has("access_token") -> "Please confirm your email, then sign in."
                 else -> {
-                    prefs(context).edit()
-                        .putString("email", email)
-                        .putString("access_token", json.getString("access_token"))
-                        .putString("refresh_token", json.optString("refresh_token"))
-                        .putString("user_id", json.optJSONObject("user")?.optString("id"))
-                        .apply()
+                    save(context, email, json)
                     null
                 }
             }
@@ -70,6 +65,62 @@ object SuyuAuth {
             "No internet connection. Please try again."
         } catch (_: org.json.JSONException) {
             "Server error. Please try again."
+        }
+    }
+
+    private fun save(context: Context, email: String, json: JSONObject) {
+        prefs(context).edit()
+            .putString("email", email)
+            .putString("access_token", json.getString("access_token"))
+            .putString("refresh_token", json.optString("refresh_token"))
+            .putString("user_id", json.optJSONObject("user")?.optString("id"))
+            .putLong("expires_at", System.currentTimeMillis() + json.optLong("expires_in", 3600) * 1000)
+            .apply()
+    }
+
+    /** Access token and user id, refreshed when about to expire. Call off the main thread. */
+    fun session(context: Context): Pair<String, String>? {
+        val saved = prefs(context)
+        val email = email(context) ?: return null
+        if (System.currentTimeMillis() > saved.getLong("expires_at", 0) - 60_000) {
+            val refresh = saved.getString("refresh_token", null) ?: return null
+            val (code, json) = post(
+                "/auth/v1/token?grant_type=refresh_token",
+                JSONObject().put("refresh_token", refresh),
+                null
+            )
+            if (code == 400 || code == 401 || code == 403) return null
+            if (code !in 200..299) throw IOException("Refresh failed: $code")
+            if (email(context) == null) return null
+            save(context, email, json)
+        }
+        val token = saved.getString("access_token", null) ?: return null
+        val userId = saved.getString("user_id", null) ?: return null
+        return token to userId
+    }
+
+    /** Database request. POST merges rows that already exist. */
+    fun rest(method: String, path: String, token: String, body: String? = null): String {
+        val connection = URL(BASE + path).openConnection() as HttpURLConnection
+        try {
+            connection.requestMethod = method
+            connection.connectTimeout = 15000
+            connection.readTimeout = 30000
+            connection.setRequestProperty("apikey", KEY)
+            connection.setRequestProperty("Authorization", "Bearer $token")
+            if (body != null) {
+                connection.doOutput = true
+                connection.setRequestProperty("Content-Type", "application/json")
+                connection.setRequestProperty("Prefer", "resolution=merge-duplicates,return=minimal")
+                connection.outputStream.use { it.write(body.toByteArray()) }
+            }
+            val code = connection.responseCode
+            val stream = if (code in 200..299) connection.inputStream else connection.errorStream
+            val text = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
+            if (code !in 200..299) throw IOException("Request failed $code: $text")
+            return text
+        } finally {
+            connection.disconnect()
         }
     }
 

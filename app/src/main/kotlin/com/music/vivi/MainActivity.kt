@@ -317,6 +317,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
+        com.music.vivi.account.SuyuSync.database = database
+        com.music.vivi.account.SuyuSync.start(applicationContext)
         // Request notification permission on Android 13+ only if setup wizard is already completed
         val isSetupDone = dataStore.get(SetupWizardCompletedKey, false)
         if (isSetupDone && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -336,6 +338,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onStop() {
+        com.music.vivi.account.SuyuSync.start(applicationContext)
         unbindService(serviceConnection)
         super.onStop()
     }
