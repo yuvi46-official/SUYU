@@ -4589,6 +4589,10 @@ class MusicService :
             }
             return
         }
+        // Gaana chal raha hai to service chalne do. Media3 ka default ise pause kar sakta hai.
+        if (::player.isInitialized && player.playWhenReady && player.mediaItemCount > 0) {
+            return
+        }
         super.onTaskRemoved(rootIntent)
     }
 
