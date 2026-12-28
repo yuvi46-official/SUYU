@@ -150,6 +150,7 @@ fun NavGraphBuilder.navigationBuilder(
         com.music.vivi.ui.screens.account.SuyuAccountScreen(
             onDone = { navController.navigateUp() },
             skipLabel = "Not now",
+            showContinue = false,
             modifier = androidx.compose.ui.Modifier.windowInsetsPadding(
                 com.music.vivi.LocalPlayerAwareWindowInsets.current
             )
