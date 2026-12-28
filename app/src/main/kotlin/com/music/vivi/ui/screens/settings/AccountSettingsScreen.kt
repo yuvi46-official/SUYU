@@ -112,126 +112,53 @@ fun AccountSettingsScreen(
         )
         Spacer(Modifier.height(16.dp))
 
+            val suyuContext = androidx.compose.ui.platform.LocalContext.current
+            val (spotifySession, _) = rememberPreference(SpotifySessionKey, "")
+            val (discordToken, _) = rememberPreference(DiscordTokenKey, "")
+            val (lastfmSession, _) = rememberPreference(LastFMSessionKey, "")
+
             Surface(
                 onClick = { navController.navigate("suyu_account") },
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp),
-                color = MaterialTheme.colorScheme.secondaryContainer,
+                shape = RoundedCornerShape(14.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                val suyuContext = androidx.compose.ui.platform.LocalContext.current
-                Column(modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp)) {
-                    Text(text = "SUYU Account", style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        text = com.music.vivi.account.SuyuAuth.email(suyuContext) ?: "Sign in or create an account",
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                }
-            }
-            Spacer(Modifier.height(12.dp))
-
-            if (isLoggedIn) {
-                Surface(
-                    onClick = { navController.navigate("account") },
-                    shape = CircleShape,
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 24.dp, vertical = 18.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        AccountSyncIndicator(
-                            artistsStatus = syncState.artists,
-                            playlistsStatus = syncState.playlists,
-                            albumsStatus = syncState.likedAlbums,
-                            lastSyncTime = lastFullSync,
-                            syncTriggerCount = syncTriggerCount,
-                            activeColor = MaterialTheme.colorScheme.primary,
-                            trackColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.25f),
-                            errorColor = MaterialTheme.colorScheme.error,
-                        ) {
-                            if (!accountImageUrl.isNullOrBlank()) {
-                                AsyncImage(
-                                    model = accountImageUrl,
-                                    contentDescription = null,
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier
-                                        .size(56.dp)
-                                        .clip(CircleShape)
-                                )
-                            } else {
-                                Box(
-                                    modifier = Modifier
-                                        .size(56.dp)
-                                        .clip(CircleShape)
-                                        .background(MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.15f)),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        painter = painterResource(R.drawable.person),
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                        modifier = Modifier.size(28.dp)
-                                    )
-                                }
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.width(8.dp))
-
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = accountName,
-                                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            Spacer(modifier = Modifier.height(6.dp))
-                            Surface(
-                                shape = CircleShape,
-                                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.6f),
-                                contentColor = MaterialTheme.colorScheme.onSurface,
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(20.dp)
-                                            .clip(MaterialShapes.Cookie7Sided.toShape())
-                                            .background(MaterialTheme.colorScheme.primary),
-                                        contentAlignment = Alignment.Center,
-                                    ) {
-                                        Icon(
-                                            painter = painterResource(R.drawable.check),
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.onPrimary,
-                                            modifier = Modifier.size(12.dp),
-                                        )
-                                    }
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Text(
-                                        text = stringResource(R.string.cookies_verified),
-                                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                                    )
-                                }
-                            }
-                        }
-
-                        Icon(
-                            painter = painterResource(R.drawable.chevron_right_px),
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.size(26.dp)
+                Row(modifier = Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(painterResource(R.drawable.person), null, Modifier.size(28.dp))
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("SUYU Account", style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            com.music.vivi.account.SuyuAuth.email(suyuContext) ?: "Sign in or create an account",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
+                    Icon(painterResource(R.drawable.chevron_right_px), null, Modifier.size(22.dp))
                 }
+            }
 
+            Spacer(Modifier.height(18.dp))
+            Text(
+                "Optional logins",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(Modifier.height(4.dp))
+            OptionalLoginRow(R.drawable.google, "YouTube", if (isLoggedIn) accountName else "Connect") {
+                navController.navigate(if (isLoggedIn) "account" else "login")
+            }
+            OptionalLoginRow(R.drawable.spotify, "Spotify", if (spotifySession.isNotEmpty()) "Connected" else "Connect") {
+                navController.navigate("settings/integrations/spotify")
+            }
+            OptionalLoginRow(R.drawable.discord, "Discord", if (discordToken.isNotEmpty()) "Connected" else "Connect") {
+                navController.navigate("settings/integrations/discord")
+            }
+            OptionalLoginRow(R.drawable.lastfm, "Last.fm", if (lastfmSession.isNotEmpty()) "Connected" else "Connect") {
+                navController.navigate("settings/integrations/lastfm")
+            }
+
+            if (isLoggedIn) {
                 Spacer(modifier = Modifier.height(20.dp))
 
                 ExpressiveSettingGroup(
@@ -415,53 +342,6 @@ fun AccountSettingsScreen(
 //                    )
 //                )
             } else {
-                // Sign In Box
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(24.dp))
-                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f))
-                        .padding(20.dp)
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            painter = painterResource(R.drawable.google),
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(24.dp)
-                        )
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Text(
-                            text = stringResource(R.string.login),
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(12.dp))
-                    Text(
-                        text = stringResource(R.string.account_sync_desc_off),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.End
-                    ) {
-                        TextButton(
-                            onClick = { navController.navigate("login") }
-                        ) {
-                            Text(
-                                text = stringResource(R.string.login),
-                                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                        }
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(16.dp))
-
                 ExpressiveSettingGroup(
                     items = listOf(
                         Material3SettingsItem(
@@ -712,3 +592,25 @@ fun buildSyncCategoryItem(
     )
 }
 
+@Composable
+private fun OptionalLoginRow(icon: Int, name: String, status: String, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 4.dp, vertical = 9.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            painterResource(icon), null, Modifier.size(20.dp),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(Modifier.width(12.dp))
+        Text(name, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        Text(
+            status,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
