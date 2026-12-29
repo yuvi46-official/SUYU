@@ -13,6 +13,10 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import com.music.vivi.ui.screens.account.SuyuAccountScreen
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import com.music.innertube.YouTube
+import com.music.innertube.models.ArtistItem
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.material3.toShape
 import androidx.compose.material3.MaterialShapes
@@ -204,9 +208,30 @@ fun SetupWizardScreen(
 
     var currentStep by rememberSaveable { mutableIntStateOf(0) }
     var askSuyuLogin by rememberSaveable { mutableStateOf(false) }
+    var pickedArtists by remember { mutableStateOf(listOf<ArtistItem>()) }
+    var artistChoices by remember { mutableStateOf(listOf<ArtistItem>()) }
+    var artistsLoading by remember { mutableStateOf(true) }
+    LaunchedEffect(Unit) {
+        val queries = listOf(
+            "Arijit Singh", "Taylor Swift", "The Weeknd",
+            "A.R. Rahman", "Diljit Dosanjh", "Billie Eilish"
+        )
+        val found = mutableListOf<ArtistItem>()
+        for (q in queries) {
+            val items = withContext(Dispatchers.IO) {
+                YouTube.search(q, YouTube.SearchFilter.FILTER_ARTIST).getOrNull()?.items
+            }.orEmpty().filterIsInstance<ArtistItem>()
+            found += items.take(3)
+        }
+        artistChoices = found.distinctBy { it.id }.take(18)
+        artistsLoading = false
+    }
     if (askSuyuLogin) {
         SuyuAccountScreen(
-            onDone = { currentStep = 5 },
+            onDone = {
+                askSuyuLogin = false
+                currentStep = 5
+            },
             skipLabel = "Continue without account",
             modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing)
         )
@@ -410,7 +435,15 @@ fun SetupWizardScreen(
     }
 
     BackHandler(enabled = currentStep > 0) {
-        currentStep = if (currentStep == 3) 0 else currentStep - 1
+        currentStep = when {
+            currentStep == 5 -> {
+                askSuyuLogin = true
+                0
+            }
+            currentStep == 4 -> 5
+            currentStep == 3 -> 0
+            else -> (currentStep - 1).coerceAtLeast(0)
+        }
     }
 
     val bounceAnim = remember { Animatable(0f) }
@@ -496,7 +529,17 @@ fun SetupWizardScreen(
                 title = {},
                 navigationIcon = {
                     if (currentStep > 0) {
-                        IconButton(onClick = { currentStep = if (currentStep == 3) 0 else currentStep - 1 }) {
+                        IconButton(onClick = {
+                            currentStep = when {
+                                currentStep == 5 -> {
+                                    askSuyuLogin = true
+                                    0
+                                }
+                                currentStep == 4 -> 5
+                                currentStep == 3 -> 0
+                                else -> (currentStep - 1).coerceAtLeast(0)
+                            }
+                        }) {
                             Icon(
                                 painter = painterResource(R.drawable.arrow_back),
                                 contentDescription = stringResource(R.string.back_button_desc)
@@ -928,21 +971,102 @@ fun SetupWizardScreen(
                 }
 
             5 -> {
-                // TODO: Real YouTube Music artist grid (Spotify style, min 3, Skip)
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(horizontal = 24.dp),
-                    verticalArrangement = Arrangement.Center,
-                    horizontalAlignment = Alignment.CenterHorizontally
+                        .padding(horizontal = 24.dp)
                 ) {
-                    Text("Choose artists", fontSize = 32.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(24.dp))
+                    Text(
+                        text = "Choose 3 or more artists you like",
+                        fontSize = 32.sp,
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = GoogleSansFlex,
+                        color = MaterialTheme.colorScheme.onBackground
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = "From YouTube Music",
+                        fontSize = 15.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                     Spacer(Modifier.height(16.dp))
-                    Text("Artist selection coming next", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Spacer(Modifier.height(32.dp))
-                    Button(onClick = { currentStep = 4 }) {
-                        Text("Continue")
+                    if (artistsLoading) {
+                        Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                            LoadingIndicator()
+                        }
+                    } else {
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .verticalScroll(rememberScrollState()),
+                            verticalArrangement = Arrangement.spacedBy(16.dp)
+                        ) {
+                            artistChoices.chunked(3).forEach { rowItems ->
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceEvenly
+                                ) {
+                                    rowItems.forEach { artist ->
+                                        val selected = pickedArtists.any { it.id == artist.id }
+                                        Column(
+                                            horizontalAlignment = Alignment.CenterHorizontally,
+                                            modifier = Modifier
+                                                .width(96.dp)
+                                                .clickable {
+                                                    pickedArtists = if (selected) {
+                                                        pickedArtists.filter { it.id != artist.id }
+                                                    } else {
+                                                        pickedArtists + artist
+                                                    }
+                                                }
+                                        ) {
+                                            AsyncImage(
+                                                model = artist.thumbnail,
+                                                contentDescription = artist.title,
+                                                contentScale = ContentScale.Crop,
+                                                modifier = Modifier
+                                                    .size(84.dp)
+                                                    .clip(CircleShape)
+                                                    .border(
+                                                        width = if (selected) 3.dp else 0.dp,
+                                                        color = if (selected) Color(0xFFFF8590) else Color.Transparent,
+                                                        shape = CircleShape
+                                                    )
+                                            )
+                                            Spacer(Modifier.height(6.dp))
+                                            Text(
+                                                text = artist.title,
+                                                fontSize = 12.sp,
+                                                maxLines = 1,
+                                                color = MaterialTheme.colorScheme.onBackground
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
+                    Spacer(Modifier.height(12.dp))
+                    Button(
+                        onClick = { if (pickedArtists.size >= 3) currentStep = 4 },
+                        enabled = pickedArtists.size >= 3,
+                        modifier = Modifier.fillMaxWidth().height(56.dp),
+                        shapes = ButtonDefaults.shapes(
+                            shape = RoundedCornerShape(28.dp),
+                            pressedShape = RoundedCornerShape(16.dp)
+                        ),
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFF8590))
+                    ) {
+                        Text("Continue (${pickedArtists.size} selected)")
+                    }
+                    TextButton(
+                        onClick = { currentStep = 4 },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Skip")
+                    }
+                    Spacer(Modifier.height(8.dp))
                 }
             }
 
@@ -962,7 +1086,10 @@ fun SetupWizardScreen(
                         Spacer(Modifier.height(24.dp))
 
                         Text(
-                            text = stringResource(R.string.setup_all_set_title),
+                            text = run {
+                                val n = com.music.vivi.account.SuyuAuth.name(context).trim()
+                                if (n.isNotEmpty()) "Hello, $n" else "Enjoy your music"
+                            },
                             fontSize = 36.sp,
                             fontWeight = FontWeight.Bold,
                             fontFamily = GoogleSansFlex,
@@ -970,11 +1097,30 @@ fun SetupWizardScreen(
                         )
 
                         Text(
-                            text = stringResource(R.string.setup_all_set_desc),
+                            text = if (pickedArtists.isEmpty()) "Enjoy your music." else "Your picks are ready.",
                             fontSize = 15.sp,
                             lineHeight = 22.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
+
+                        if (pickedArtists.isNotEmpty()) {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy((-12).dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                pickedArtists.take(4).forEach { artist ->
+                                    AsyncImage(
+                                        model = artist.thumbnail,
+                                        contentDescription = artist.title,
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier
+                                            .size(72.dp)
+                                            .clip(CircleShape)
+                                            .border(2.dp, Color(0xFFFF8590), CircleShape)
+                                    )
+                                }
+                            }
+                        }
 
                         Spacer(Modifier.height(8.dp))
 
@@ -1041,7 +1187,7 @@ fun SetupWizardScreen(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             FilledTonalButton(
-                                onClick = { askSuyuLogin = true },
+                                onClick = { onFinished() },
                                 modifier = Modifier
                                     .weight(1f)
                                     .height(56.dp),
@@ -1060,7 +1206,7 @@ fun SetupWizardScreen(
                                 )
                             }
                             Button(
-                                onClick = { askSuyuLogin = true },
+                                onClick = { onFinished() },
                                 modifier = Modifier.size(56.dp),
                                 shapes = ButtonDefaults.shapes(
                                     shape = RoundedCornerShape(20.dp),
