@@ -202,10 +202,15 @@ fun SetupWizardScreen(
     val scope = rememberCoroutineScope()
 
     var askSuyuLogin by rememberSaveable { mutableStateOf(false) }
+    var personalize by rememberSaveable { mutableStateOf(false) }
+    if (personalize) {
+        SuyuPersonalize(onFinished)
+        return
+    }
     if (askSuyuLogin) {
         SuyuAccountScreen(
-            onDone = onFinished,
-            skipLabel = "Continue without account",
+            onDone = { personalize = true },
+            skipLabel = "Skip",
             modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing)
         )
         return
@@ -284,16 +289,19 @@ fun SetupWizardScreen(
             withLink(LinkAnnotation.Clickable("terms", linkStyle) { showPolicy = true }) { append("Terms") }
             append(" and ")
             withLink(LinkAnnotation.Clickable("privacy", linkStyle) { showPolicy = true }) { append("Privacy Policy") }
-            append(". SUYU checks for app updates automatically. You can turn this off in settings.")
+            append(". SUYU checks for app updates automatically. Your music stays yours.")
         }
         AlertDialog(
+            containerColor = androidx.compose.ui.graphics.Color(0xFF1F1A1B),
+            titleContentColor = androidx.compose.ui.graphics.Color(0xFFF4EEEF),
+            textContentColor = androidx.compose.ui.graphics.Color(0xFFB9B0B2),
             onDismissRequest = { showTerms = false },
             title = { Text("Terms and Privacy Policy") },
             text = { Text(message) },
             confirmButton = {
                 TextButton(onClick = {
                     showTerms = false
-                    currentStep = 3
+                    askSuyuLogin = true
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !notificationsOn) {
                         notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                     }
