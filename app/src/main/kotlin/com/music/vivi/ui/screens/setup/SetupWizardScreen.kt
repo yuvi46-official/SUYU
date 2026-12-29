@@ -78,6 +78,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -144,6 +145,7 @@ import com.music.vivi.utils.setAppLocale
 import com.music.vivi.vivimusic.updater.getAutoUpdateCheckSetting
 import com.music.vivi.vivimusic.updater.saveAutoUpdateCheckSetting
 import com.music.vivi.vivimusic.updater.saveUpdateAvailableState
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -210,20 +212,30 @@ fun SetupWizardScreen(
     var askSuyuLogin by rememberSaveable { mutableStateOf(false) }
     var pickedArtists by remember { mutableStateOf(listOf<ArtistItem>()) }
     var artistChoices by remember { mutableStateOf(listOf<ArtistItem>()) }
+    var artistQuery by remember { mutableStateOf("") }
+    var artistContinuation by remember { mutableStateOf<String?>(null) }
     var artistsLoading by remember { mutableStateOf(true) }
-    LaunchedEffect(Unit) {
-        val queries = listOf(
-            "Arijit Singh", "Taylor Swift", "The Weeknd",
-            "A.R. Rahman", "Diljit Dosanjh", "Billie Eilish"
-        )
-        val found = mutableListOf<ArtistItem>()
-        for (q in queries) {
-            val items = withContext(Dispatchers.IO) {
-                YouTube.search(q, YouTube.SearchFilter.FILTER_ARTIST).getOrNull()?.items
-            }.orEmpty().filterIsInstance<ArtistItem>()
-            found += items.take(3)
+    var artistsLoadingMore by remember { mutableStateOf(false) }
+    LaunchedEffect(artistQuery) {
+        artistsLoading = true
+        delay(400)
+        val typed = artistQuery.trim()
+        val seeds = if (typed.isNotEmpty()) {
+            listOf(typed)
+        } else {
+            listOf("a", "e", "i", "o", "s", "m", "k", "r", "pop", "hindi", "punjabi", "hip hop")
         }
-        artistChoices = found.distinctBy { it.id }.take(18)
+        val found = mutableListOf<ArtistItem>()
+        var cont: String? = null
+        for (seed in seeds) {
+            val page = withContext(Dispatchers.IO) {
+                YouTube.search(seed, YouTube.SearchFilter.FILTER_ARTIST).getOrNull()
+            }
+            found += page?.items.orEmpty().filterIsInstance<ArtistItem>()
+            if (cont == null) cont = page?.continuation
+        }
+        artistChoices = found.distinctBy { it.id }
+        artistContinuation = cont
         artistsLoading = false
     }
     if (askSuyuLogin) {
@@ -605,7 +617,9 @@ fun SetupWizardScreen(
             when (step) {
                 0 -> {
                     BoxWithConstraints(
-                        modifier = Modifier.fillMaxSize()
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(Color(0xFF151112))
                     ) {
                         val screenHeight = maxHeight
                         Column(
@@ -623,40 +637,40 @@ fun SetupWizardScreen(
                                 Spacer(Modifier.height(24.dp))
 
                                 Text(
-                                    text = stringResource(R.string.setup_welcome_hi_there),
-                                    fontSize = 18.sp,
-                                    fontWeight = FontWeight.Medium,
+                                    text = "SUYU",
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.SemiBold,
                                     fontFamily = GoogleSansFlex,
-                                    color = MaterialTheme.colorScheme.primary
+                                    color = Color(0xFFFF8590),
+                                    letterSpacing = 2.sp
                                 )
 
-                                Spacer(Modifier.height(6.dp))
+                                Spacer(Modifier.height(12.dp))
 
                                 Text(
                                     text = "Hey there,",
-                                    fontSize = 44.sp,
-                                    lineHeight = 50.sp,
+                                    fontSize = 48.sp,
+                                    lineHeight = 52.sp,
                                     fontWeight = FontWeight.Bold,
                                     fontFamily = GoogleSansFlex,
-                                    color = MaterialTheme.colorScheme.onBackground
+                                    color = Color.White
                                 )
-                                Spacer(Modifier.height(4.dp))
                                 Text(
                                     text = "ready to listen?",
                                     fontSize = 36.sp,
                                     lineHeight = 42.sp,
                                     fontWeight = FontWeight.Bold,
                                     fontFamily = GoogleSansFlex,
-                                    color = MaterialTheme.colorScheme.onBackground
+                                    color = Color(0xFFFF8590)
                                 )
 
                                 Spacer(Modifier.height(8.dp))
 
                                 Text(
-                                    text = stringResource(R.string.setup_welcome_tagline),
+                                    text = "Your music stays yours.",
                                     fontSize = 15.sp,
                                     lineHeight = 22.sp,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = Color.White.copy(alpha = 0.72f)
                                 )
 
                                 Spacer(Modifier.height(24.dp))
@@ -671,8 +685,8 @@ fun SetupWizardScreen(
                                             showLanguage = true
                                         },
                                         colors = ButtonDefaults.filledTonalButtonColors(
-                                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                            contentColor = MaterialTheme.colorScheme.primary
+                                            containerColor = Color(0xFF2A2224),
+                                            contentColor = Color(0xFFFF8590)
                                         ),
                                         shapes = ButtonDefaults.shapes(
                                             shape = RoundedCornerShape(
@@ -704,8 +718,8 @@ fun SetupWizardScreen(
                                             showLanguage = true
                                         },
                                         colors = ButtonDefaults.filledTonalButtonColors(
-                                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                            contentColor = MaterialTheme.colorScheme.onSurface
+                                            containerColor = Color(0xFF2A2224),
+                                            contentColor = Color.White
                                         ),
                                         shapes = ButtonDefaults.shapes(
                                             shape = RoundedCornerShape(
@@ -746,7 +760,7 @@ fun SetupWizardScreen(
                                             topEnd = 4.dp,
                                             bottomEnd = 4.dp
                                         ),
-                                        color = MaterialTheme.colorScheme.surfaceContainerHigh
+                                        color = Color(0xFF2A2224)
                                     ) {
                                         Text(
                                             text = editionLabel,
@@ -754,7 +768,7 @@ fun SetupWizardScreen(
                                             fontSize = 12.sp,
                                             fontWeight = FontWeight.SemiBold,
                                             fontFamily = GoogleSansFlex,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            color = Color.White.copy(alpha = 0.72f)
                                         )
                                     }
                                     Surface(
@@ -764,7 +778,7 @@ fun SetupWizardScreen(
                                             topEnd = 20.dp,
                                             bottomEnd = 20.dp
                                         ),
-                                        color = MaterialTheme.colorScheme.primaryContainer
+                                        color = Color(0xFFFF8590)
                                     ) {
                                         Text(
                                             text = "By Yuvraj Urang",
@@ -772,7 +786,7 @@ fun SetupWizardScreen(
                                             fontSize = 12.sp,
                                             fontWeight = FontWeight.SemiBold,
                                             fontFamily = GoogleSansFlex,
-                                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                                            color = Color(0xFF151112)
                                         )
                                     }
                                 }
@@ -789,6 +803,10 @@ fun SetupWizardScreen(
                                         modifier = Modifier
                                             .weight(1f)
                                             .height(56.dp),
+                                        colors = ButtonDefaults.filledTonalButtonColors(
+                                            containerColor = Color(0xFFFF8590),
+                                            contentColor = Color(0xFF151112)
+                                        ),
                                         shapes = ButtonDefaults.shapes(
                                             shape = RoundedCornerShape(28.dp),
                                             pressedShape = RoundedCornerShape(16.dp)
@@ -806,6 +824,10 @@ fun SetupWizardScreen(
                                     Button(
                                         onClick = { showTerms = true },
                                         modifier = Modifier.size(56.dp),
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = Color(0xFFFF8590),
+                                            contentColor = Color(0xFF151112)
+                                        ),
                                         shapes = ButtonDefaults.shapes(
                                             shape = RoundedCornerShape(20.dp),
                                             pressedShape = RoundedCornerShape(14.dp)
@@ -990,6 +1012,15 @@ fun SetupWizardScreen(
                         fontSize = 15.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                    Spacer(Modifier.height(12.dp))
+                    OutlinedTextField(
+                        value = artistQuery,
+                        onValueChange = { artistQuery = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        placeholder = { Text("Search any artist") },
+                        shape = RoundedCornerShape(28.dp)
+                    )
                     Spacer(Modifier.height(16.dp))
                     if (artistsLoading) {
                         Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
@@ -1043,6 +1074,27 @@ fun SetupWizardScreen(
                                             )
                                         }
                                     }
+                                }
+                            }
+                            if (artistContinuation != null) {
+                                TextButton(
+                                    onClick = {
+                                        val token = artistContinuation ?: return@TextButton
+                                        scope.launch {
+                                            artistsLoadingMore = true
+                                            val page = withContext(Dispatchers.IO) {
+                                                YouTube.searchContinuation(token).getOrNull()
+                                            }
+                                            val more = page?.items.orEmpty().filterIsInstance<ArtistItem>()
+                                            artistChoices = (artistChoices + more).distinctBy { it.id }
+                                            artistContinuation = page?.continuation
+                                            artistsLoadingMore = false
+                                        }
+                                    },
+                                    enabled = !artistsLoadingMore,
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Text(if (artistsLoadingMore) "Loading..." else "More artists")
                                 }
                             }
                         }
