@@ -113,47 +113,49 @@ fun AccountSettingsScreen(
         Spacer(Modifier.height(16.dp))
 
             val suyuContext = androidx.compose.ui.platform.LocalContext.current
-            val suyuEmail = com.music.vivi.account.SuyuAuth.email(suyuContext)
-            val suyuName = com.music.vivi.account.SuyuAuth.name(suyuContext)
             val (spotifySession, _) = rememberPreference(SpotifySessionKey, "")
             val (discordToken, _) = rememberPreference(DiscordTokenKey, "")
             val (lastfmSession, _) = rememberPreference(LastFMSessionKey, "")
-            val (brainzToken, _) = rememberPreference(ListenBrainzTokenKey, "")
 
             Surface(
                 onClick = { navController.navigate("suyu_account") },
-                shape = RoundedCornerShape(24.dp),
-                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
-                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
+                shape = RoundedCornerShape(14.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Row(modifier = Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
-                    com.music.vivi.ui.screens.setup.Letter(
-                        suyuName.ifBlank { suyuEmail ?: "S" }.take(1).uppercase(), 56
-                    )
-                    Spacer(Modifier.width(16.dp))
-                    Column {
-                        Text("SUYU Account", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleMedium)
-                        if (suyuEmail != null) {
-                            Text(suyuName)
-                            Text(suyuEmail, style = MaterialTheme.typography.bodySmall)
-                        } else {
-                            Text("Sign in or create account")
-                        }
+                Row(modifier = Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(painterResource(R.drawable.person), null, Modifier.size(28.dp))
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("SUYU Account", style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            com.music.vivi.account.SuyuAuth.email(suyuContext) ?: "Sign in or create an account",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
+                    Icon(painterResource(R.drawable.chevron_right_px), null, Modifier.size(22.dp))
                 }
             }
 
-            Spacer(Modifier.height(24.dp))
-            Text("Connect", style = MaterialTheme.typography.titleMedium)
-            listOf(
-                Triple("YouTube Music", isLoggedIn, if (isLoggedIn) "account" else "login"),
-                Triple("Spotify", spotifySession.isNotEmpty(), "settings/integrations/spotify"),
-                Triple("Discord", discordToken.isNotEmpty(), "settings/integrations/discord"),
-                Triple("Last.fm", lastfmSession.isNotEmpty(), "settings/integrations/lastfm"),
-                Triple("ListenBrainz", brainzToken.isNotEmpty(), "settings/integrations/listenbrainz"),
-            ).forEach { (name, connected, route) ->
-                com.music.vivi.ui.screens.setup.ConnectRow(name, connected) { navController.navigate(route) }
+            Spacer(Modifier.height(18.dp))
+            Text(
+                "Optional logins",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(Modifier.height(4.dp))
+            OptionalLoginRow(R.drawable.google, "YouTube", if (isLoggedIn) accountName else "Connect") {
+                navController.navigate(if (isLoggedIn) "account" else "login")
+            }
+            OptionalLoginRow(R.drawable.spotify, "Spotify", if (spotifySession.isNotEmpty()) "Connected" else "Connect") {
+                navController.navigate("settings/integrations/spotify")
+            }
+            OptionalLoginRow(R.drawable.discord, "Discord", if (discordToken.isNotEmpty()) "Connected" else "Connect") {
+                navController.navigate("settings/integrations/discord")
+            }
+            OptionalLoginRow(R.drawable.lastfm, "Last.fm", if (lastfmSession.isNotEmpty()) "Connected" else "Connect") {
+                navController.navigate("settings/integrations/lastfm")
             }
 
             if (isLoggedIn) {
@@ -588,4 +590,27 @@ fun buildSyncCategoryItem(
             }
         }
     )
+}
+
+@Composable
+private fun OptionalLoginRow(icon: Int, name: String, status: String, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 4.dp, vertical = 9.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            painterResource(icon), null, Modifier.size(20.dp),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(Modifier.width(12.dp))
+        Text(name, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        Text(
+            status,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
 }

@@ -1549,17 +1549,12 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
-                var onbStep by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableIntStateOf(0) }
-                val onbPicks = remember { androidx.compose.runtime.mutableStateListOf<com.music.innertube.models.ArtistItem>() }
                 AnimatedVisibility(
                     visible = !isSetupCompleted,
                     enter = fadeIn(tween(300)),
                     exit = fadeOut(tween(300))
                 ) {
-                    com.music.vivi.ui.screens.setup.SuyuOnboarding(
-                        step = onbStep,
-                        onStep = { onbStep = it },
-                        picks = onbPicks,
+                    SetupWizardScreen(
                         onFinished = {
                             setLastSeenStarPromptVersion(currentVersion)
                             onSetupCompletedChange(true)
