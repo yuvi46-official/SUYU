@@ -1,3 +1,4 @@
+// Onboarding accent: #FF8590 | background: #151112 (same as SuyuAccountScreen)
 /**
  * vivimusic Project (C) 2026
  * Licensed under GPL-3.0 | See git history for contributors
@@ -204,7 +205,7 @@ fun SetupWizardScreen(
     var askSuyuLogin by rememberSaveable { mutableStateOf(false) }
     if (askSuyuLogin) {
         SuyuAccountScreen(
-            onDone = onFinished,
+            onDone = { currentStep = 5 },
             skipLabel = "Continue without account",
             modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing)
         )
@@ -284,7 +285,7 @@ fun SetupWizardScreen(
             withLink(LinkAnnotation.Clickable("terms", linkStyle) { showPolicy = true }) { append("Terms") }
             append(" and ")
             withLink(LinkAnnotation.Clickable("privacy", linkStyle) { showPolicy = true }) { append("Privacy Policy") }
-            append(". SUYU checks for app updates automatically. You can turn this off in settings.")
+            append(". SUYU checks for app updates automatically. Your music stays yours.")
         }
         AlertDialog(
             onDismissRequest = { showTerms = false },
@@ -293,7 +294,7 @@ fun SetupWizardScreen(
             confirmButton = {
                 TextButton(onClick = {
                     showTerms = false
-                    currentStep = 3
+                    askSuyuLogin = true
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !notificationsOn) {
                         notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                     }
@@ -589,15 +590,18 @@ fun SetupWizardScreen(
                                 Spacer(Modifier.height(6.dp))
 
                                 Text(
-                                    text = buildAnnotatedString {
-                                        append(stringResource(R.string.setup_welcome_title))
-                                        append("\n")
-                                        withStyle(SpanStyle(color = MaterialTheme.colorScheme.primary)) {
-                                            append(stringResource(R.string.setup_welcome_app_name))
-                                        }
-                                    },
+                                    text = "Hey there,",
                                     fontSize = 44.sp,
                                     lineHeight = 50.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    fontFamily = GoogleSansFlex,
+                                    color = MaterialTheme.colorScheme.onBackground
+                                )
+                                Spacer(Modifier.height(4.dp))
+                                Text(
+                                    text = "ready to listen?",
+                                    fontSize = 36.sp,
+                                    lineHeight = 42.sp,
                                     fontWeight = FontWeight.Bold,
                                     fontFamily = GoogleSansFlex,
                                     color = MaterialTheme.colorScheme.onBackground
@@ -922,6 +926,26 @@ fun SetupWizardScreen(
                         }
                     }
                 }
+
+            5 -> {
+                // TODO: Real YouTube Music artist grid (Spotify style, min 3, Skip)
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 24.dp),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text("Choose artists", fontSize = 32.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(16.dp))
+                    Text("Artist selection coming next", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(Modifier.height(32.dp))
+                    Button(onClick = { currentStep = 4 }) {
+                        Text("Continue")
+                    }
+                }
+            }
+
             4 -> {
                 Column(
                     modifier = Modifier
