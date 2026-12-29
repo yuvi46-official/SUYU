@@ -202,6 +202,7 @@ fun SetupWizardScreen(
     val lifecycleOwner = LocalLifecycleOwner.current
     val scope = rememberCoroutineScope()
 
+    var currentStep by rememberSaveable { mutableIntStateOf(0) }
     var askSuyuLogin by rememberSaveable { mutableStateOf(false) }
     if (askSuyuLogin) {
         SuyuAccountScreen(
@@ -212,7 +213,6 @@ fun SetupWizardScreen(
         return
     }
 
-    var currentStep by rememberSaveable { mutableIntStateOf(0) }
     var showLanguage by rememberSaveable { mutableStateOf(false) }
     val (language, onLanguageChange) = rememberPreference(key = AppLanguageKey, defaultValue = SYSTEM_DEFAULT)
     var selectedLanguage by rememberSaveable { mutableStateOf(language) }
