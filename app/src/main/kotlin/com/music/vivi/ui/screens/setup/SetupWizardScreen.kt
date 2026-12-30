@@ -7,6 +7,12 @@
 
 package com.music.vivi.ui.screens.setup
 
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.material3.AlertDialog
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.safeDrawing
@@ -574,8 +580,28 @@ fun SetupWizardScreen(
         ) { step ->
             when (step) {
                 0 -> {
+                    MaterialTheme(
+                        colorScheme = darkColorScheme(
+                            primary = Color(0xFFFF8590), onPrimary = Color(0xFF2A070B),
+                            primaryContainer = Color(0xFFFF8590), onPrimaryContainer = Color(0xFF2A070B),
+                            secondaryContainer = Color(0xFFFF8590), onSecondaryContainer = Color(0xFF2A070B),
+                            surface = Color(0xFF151112), onSurface = Color(0xFFF4EEEF),
+                            onSurfaceVariant = Color(0xFFB9B0B2), surfaceContainerHigh = Color(0xFF2B2426)
+                        )
+                    ) {
+                    CompositionLocalProvider(LocalContentColor provides Color(0xFFF4EEEF)) {
                     BoxWithConstraints(
-                        modifier = Modifier.fillMaxSize()
+                        modifier = Modifier.fillMaxSize().drawBehind {
+                            // WelcomeAurora (design C)
+                            fun glow(color: Color, x: Float, y: Float) {
+                                val center = Offset(size.width * x, size.height * y)
+                                val radius = size.width * 0.9f
+                                drawCircle(Brush.radialGradient(listOf(color, Color.Transparent), center, radius), radius, center)
+                            }
+                            drawRect(Color(0xFF151112))
+                            glow(Color(0x99FF8590), 0.2f, 0.15f)
+                            glow(Color(0x887C4DFF), 0.9f, 0.4f)
+                        }
                     ) {
                         val screenHeight = maxHeight
                         Column(
@@ -724,23 +750,22 @@ fun SetupWizardScreen(
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
-                                    Surface(
-                                        shape = RoundedCornerShape(
-                                            topStart = 4.dp,
-                                            bottomStart = 4.dp,
-                                            topEnd = 20.dp,
-                                            bottomEnd = 20.dp
-                                        ),
-                                        color = MaterialTheme.colorScheme.primaryContainer
-                                    ) {
-                                        Text(
-                                            text = "By Yuvraj Urang",
-                                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                                            fontSize = 12.sp,
-                                            fontWeight = FontWeight.SemiBold,
-                                            fontFamily = GoogleSansFlex,
-                                            color = MaterialTheme.colorScheme.onPrimaryContainer
-                                        )
+                                    Surface(shape = RoundedCornerShape(16.dp), color = Color(0xFF2B2426)) {
+                                        Row(
+                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                        ) {
+                                            Surface(shape = RoundedCornerShape(50), color = Color(0xFF7C4DFF)) {
+                                                Text("🎧", modifier = Modifier.padding(5.dp), fontSize = 12.sp)
+                                            }
+                                            Column {
+                                                Text("Yuvraj Urang", fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                                                    fontFamily = GoogleSansFlex, color = Color(0xFFF4EEEF))
+                                                Text("✔ Lead Developer", fontSize = 10.sp,
+                                                    fontFamily = GoogleSansFlex, color = Color(0xFFB9B0B2))
+                                            }
+                                        }
                                     }
                                 }
 
@@ -790,6 +815,8 @@ fun SetupWizardScreen(
                                 Spacer(modifier = Modifier.height(24.dp))
                             }
                         }
+                    }
+                    }
                     }
                 }
             3 -> {
