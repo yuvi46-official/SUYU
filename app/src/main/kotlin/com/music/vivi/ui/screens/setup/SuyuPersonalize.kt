@@ -112,10 +112,10 @@ fun SuyuPersonalize(onBack: () -> Unit, onFinished: () -> Unit) {
         Modifier.fillMaxSize().background(Bg).windowInsetsPadding(WindowInsets.safeDrawing).padding(start = 24.dp, end = 24.dp, top = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        IconButton(onClick = { if (done) done = false else onBack() }, modifier = Modifier.align(Alignment.Start)) {
-            Icon(painterResource(R.drawable.arrow_back), "Back", tint = Text1)
-        }
         if (done) {
+            IconButton(onClick = { done = false }, modifier = Modifier.align(Alignment.Start)) {
+                Icon(painterResource(R.drawable.arrow_back), "Back", tint = Text1)
+            }
             Spacer(Modifier.weight(1f))
             if (picked.isNotEmpty()) {
                 Row(horizontalArrangement = Arrangement.spacedBy((-16).dp), verticalAlignment = Alignment.CenterVertically) {
@@ -129,10 +129,15 @@ fun SuyuPersonalize(onBack: () -> Unit, onFinished: () -> Unit) {
             Spacer(Modifier.weight(1f))
             Cta("Start listening", onFinished)
         } else {
-            OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth().padding(top = 8.dp),
+            Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onBack) {
+                Icon(painterResource(R.drawable.arrow_back), "Back", tint = Text1)
+            }
+            OutlinedTextField(query, { query = it }, Modifier.weight(1f),
                 placeholder = { Text("Search artists") }, singleLine = true, shape = CircleShape,
                 colors = OutlinedTextFieldDefaults.colors(focusedTextColor = Text1, unfocusedTextColor = Text1,
                     focusedBorderColor = Green, cursorColor = Green))
+            }
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Languages.forEach { lang ->

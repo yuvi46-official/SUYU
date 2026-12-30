@@ -209,6 +209,11 @@ fun SuyuAccountScreen(
                         MainButton("Login", busy) {
                             if (validEmail()) run({ SuyuAuth.signIn(context, email, password) }, ::loggedIn)
                         }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            androidx.compose.material3.HorizontalDivider(Modifier.weight(1f), color = Color(0xFF4A4244))
+                            Text("or", color = Muted, modifier = Modifier.padding(horizontal = 12.dp))
+                            androidx.compose.material3.HorizontalDivider(Modifier.weight(1f), color = Color(0xFF4A4244))
+                        }
                         SecondButton("Create account") {
                             error = null
                             val intent = AccountManager.newChooseAccountIntent(

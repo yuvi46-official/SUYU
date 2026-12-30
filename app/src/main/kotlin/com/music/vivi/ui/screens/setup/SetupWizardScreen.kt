@@ -222,7 +222,7 @@ fun SetupWizardScreen(
             modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing)
         )
         IconButton(onClick = { askSuyuLogin = false }, modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
-            Icon(painterResource(R.drawable.arrow_back), "Back")
+            Icon(painterResource(R.drawable.arrow_back), "Back", tint = Color(0xFFF4EEEF))
         }
         }
         return
@@ -737,8 +737,8 @@ fun SetupWizardScreen(
                                         shape = RoundedCornerShape(
                                             topStart = 20.dp,
                                             bottomStart = 20.dp,
-                                            topEnd = 20.dp,
-                                            bottomEnd = 20.dp
+                                            topEnd = 4.dp,
+                                            bottomEnd = 4.dp
                                         ),
                                         color = MaterialTheme.colorScheme.surfaceContainerHigh
                                     ) {
@@ -751,26 +751,15 @@ fun SetupWizardScreen(
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
-                                }
-
-                                Spacer(Modifier.height(10.dp))
-
-                                Surface(shape = RoundedCornerShape(20.dp), color = Color(0xFF2B2426)) {
-                                    Row(
-                                        modifier = Modifier.padding(start = 12.dp, end = 20.dp, top = 10.dp, bottom = 10.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                    Surface(
+                                        shape = RoundedCornerShape(topStart = 4.dp, bottomStart = 4.dp, topEnd = 20.dp, bottomEnd = 20.dp),
+                                        color = MaterialTheme.colorScheme.surfaceContainerHigh
                                     ) {
-                                        Surface(shape = RoundedCornerShape(50), color = Color(0xFF7C4DFF), modifier = Modifier.size(36.dp)) {
-                                            Box(contentAlignment = Alignment.Center) { Text("🎧", fontSize = 16.sp) }
-                                        }
-                                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                            Text("Yuvraj Urang", fontSize = 15.sp, fontWeight = FontWeight.Bold,
+                                        Row(Modifier.padding(horizontal = 14.dp, vertical = 8.dp)) {
+                                            Text("by ", fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                                                fontFamily = GoogleSansFlex, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            Text("Yuvraj Urang", fontSize = 12.sp, fontWeight = FontWeight.Bold,
                                                 fontFamily = GoogleSansFlex, color = Color(0xFFFF8590))
-                                            Surface(shape = RoundedCornerShape(50), color = Color(0xFF443A3D)) {
-                                                Text("✔ Lead Developer", modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp),
-                                                    fontSize = 11.sp, fontFamily = GoogleSansFlex, color = Color(0xFFF4EEEF))
-                                            }
                                         }
                                     }
                                 }
