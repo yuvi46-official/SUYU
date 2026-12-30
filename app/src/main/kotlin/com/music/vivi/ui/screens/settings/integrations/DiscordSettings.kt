@@ -5,6 +5,7 @@
 
 package com.music.vivi.ui.screens.settings.integrations
 
+import com.music.vivi.ui.component.SquircleShape
 import android.content.Intent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
@@ -37,7 +38,6 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton as MaterialIconButton
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.MaterialTheme
@@ -50,7 +50,6 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -611,7 +610,7 @@ fun DiscordSettings(
             modifier = Modifier.padding(start = 6.dp, top = 6.dp, bottom = 6.dp),
         )
 
-        val cookie = MaterialShapes.Cookie12Sided.toShape()
+        val cookie = SquircleShape
 
         Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
             // Top box: avatar + name

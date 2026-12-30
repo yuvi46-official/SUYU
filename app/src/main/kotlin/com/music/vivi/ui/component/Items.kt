@@ -49,8 +49,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.MaterialShapes
-import androidx.compose.material3.toShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -546,7 +544,7 @@ fun ExpressiveSongRow(
                 modifier = Modifier
                     .padding(end = 12.dp)
                     .size(40.dp)
-                    .clip(MaterialShapes.Cookie4Sided.toShape())
+                    .clip(SquircleShape)
             ) {
                 AsyncImage(
                     model = ImageRequest.Builder(LocalContext.current)
@@ -1604,7 +1602,7 @@ fun ItemThumbnail(
 
             if (activeUrl == null || hasLoadError) {
                 Icon(
-                    painter = painterResource(if (shape == CircleShape || shape == MaterialShapes.Cookie9Sided.toShape()) R.drawable.person else R.drawable.music_note),
+                    painter = painterResource(if (shape == CircleShape || shape == SquircleShape) R.drawable.person else R.drawable.music_note),
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                     modifier = Modifier.size(32.dp)
@@ -2147,7 +2145,7 @@ fun ExpressiveBox(
     modifier: Modifier = Modifier,
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
     accentShapeColor: Color = MaterialTheme.colorScheme.surfaceContainerHighest,
-    shape: Shape = MaterialShapes.Cookie9Sided.toShape(),
+    shape: Shape = SquircleShape,
     cornerRadius: Dp = 8.dp,
     imageModel: Any? = null,
 ) {

@@ -5,6 +5,7 @@
 
 package com.music.vivi.ui.screens
 
+import com.music.vivi.ui.component.SquircleShape
 import com.music.vivi.ui.component.SuyuLoader
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
@@ -69,9 +70,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.toShape
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
@@ -896,7 +895,7 @@ fun HomeScreen(
                                     onClick = onOpenWrapped,
                                     modifier = Modifier.size(56.dp),
                                     shapes = ButtonDefaults.shapes(
-                                        shape = MaterialShapes.Cookie9Sided.toShape(),
+                                        shape = SquircleShape,
                                         pressedShape = RoundedCornerShape(14.dp)
                                     ),
                                     contentPadding = PaddingValues(0.dp)

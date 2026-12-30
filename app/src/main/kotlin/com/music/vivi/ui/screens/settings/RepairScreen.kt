@@ -5,6 +5,7 @@
 
 package com.music.vivi.ui.screens.settings
 
+import com.music.vivi.ui.component.SquircleShape
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -31,14 +32,12 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -113,7 +112,7 @@ fun RepairScreen(
                     ),
                 contentAlignment = Alignment.Center
             ) {
-                val cookie9Shape = MaterialShapes.Cookie9Sided.toShape()
+                val cookie9Shape = SquircleShape
 
                 Surface(
                     modifier = Modifier.size(130.dp),

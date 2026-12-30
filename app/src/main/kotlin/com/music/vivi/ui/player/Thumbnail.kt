@@ -5,6 +5,7 @@
 
 package com.music.vivi.ui.player
 
+import com.music.vivi.ui.component.SquircleShape
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
@@ -42,10 +43,8 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
@@ -749,7 +748,7 @@ private fun ThumbnailItem(
         contentAlignment = Alignment.Center
     ) {
         val shape = if (rotatingThumbnail) {
-            MaterialShapes.Clover8Leaf.toShape()
+            SquircleShape
         } else {
             RoundedCornerShape(dimensions.cornerRadius)
         }

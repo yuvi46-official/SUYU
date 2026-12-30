@@ -5,6 +5,7 @@
 
 package com.music.vivi.ui.screens.library
 
+import com.music.vivi.ui.component.SquircleShape
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -62,7 +63,6 @@ import androidx.compose.material3.FloatingActionButtonMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.ModalBottomSheetProperties
@@ -75,7 +75,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleFloatingActionButton
 import androidx.compose.material3.rememberModalBottomSheetState
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -348,7 +347,7 @@ fun LibraryMixScreen(
                         contentAlignment = Alignment.Center,
                         modifier = Modifier
                             .size(56.dp)
-                            .clip(MaterialShapes.Cookie9Sided.toShape())
+                            .clip(SquircleShape)
                             .background(MaterialTheme.colorScheme.primary)
                     ) {
                         Icon(
@@ -1071,7 +1070,7 @@ fun LibraryMixScreen(
                                                         contentAlignment = Alignment.Center,
                                                         modifier = Modifier
                                                             .size(40.dp)
-                                                            .clip(MaterialShapes.Cookie9Sided.toShape())
+                                                            .clip(SquircleShape)
                                                             .background(MaterialTheme.colorScheme.secondaryContainer)
                                                     ) {
                                                         Icon(
@@ -1167,7 +1166,7 @@ fun LibraryMixScreen(
                                                             contentAlignment = Alignment.Center,
                                                             modifier = Modifier
                                                                 .size(34.dp)
-                                                                .clip(MaterialShapes.Cookie9Sided.toShape())
+                                                                .clip(SquircleShape)
                                                                 .background(MaterialTheme.colorScheme.secondaryContainer)
                                                         ) {
                                                             Icon(
@@ -1226,7 +1225,7 @@ fun LibraryMixScreen(
                                                             contentAlignment = Alignment.Center,
                                                             modifier = Modifier
                                                                 .size(34.dp)
-                                                                .clip(MaterialShapes.Cookie9Sided.toShape())
+                                                                .clip(SquircleShape)
                                                                 .background(MaterialTheme.colorScheme.secondaryContainer)
                                                         ) {
                                                             Icon(
@@ -1283,7 +1282,7 @@ fun LibraryMixScreen(
                                             contentAlignment = Alignment.Center,
                                             modifier = Modifier
                                                 .size(34.dp)
-                                                .clip(MaterialShapes.Cookie9Sided.toShape())
+                                                .clip(SquircleShape)
                                                 .background(MaterialTheme.colorScheme.surfaceContainerHighest)
                                         ) {
                                             Icon(

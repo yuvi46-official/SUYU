@@ -5,6 +5,7 @@
 
 package com.music.vivi.ui.screens.settings.integrations
 
+import com.music.vivi.ui.component.SquircleShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -32,14 +33,12 @@ import androidx.compose.material3.TextButton
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.IconButton as MaterialIconButton
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
-import androidx.compose.material3.toShape
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.text.font.FontWeight
@@ -423,7 +422,7 @@ fun LastFMSettings(
                     Box(
                         modifier = Modifier
                             .size(52.dp)
-                            .clip(MaterialShapes.Cookie12Sided.toShape())
+                            .clip(SquircleShape)
                             .background(
                                 if (isLoggedIn) MaterialTheme.colorScheme.primary
                                 else MaterialTheme.colorScheme.surfaceVariant
@@ -976,7 +975,7 @@ fun LastFMSettings(
                     Box(
                         modifier = Modifier
                             .size(56.dp)
-                            .clip(MaterialShapes.Cookie12Sided.toShape())
+                            .clip(SquircleShape)
                             .background(MaterialTheme.colorScheme.primaryContainer),
                         contentAlignment = Alignment.Center,
                     ) {

@@ -5,6 +5,7 @@
 
 package com.music.vivi.ui.screens.wrapped.components
 
+import com.music.vivi.ui.component.SquircleShape
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -23,11 +24,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -52,7 +51,7 @@ fun WrappedAtmCard(
     state: WrappedState,
     modifier: Modifier = Modifier
 ) {
-    val cookie9 = MaterialShapes.Cookie9Sided.toShape()
+    val cookie9 = SquircleShape
     val noData = stringResource(R.string.wrapped_no_data)
     val topArtistName = state.topArtists.firstOrNull()?.artist?.name ?: noData
     val topAlbumTitle = state.topAlbum?.title ?: noData

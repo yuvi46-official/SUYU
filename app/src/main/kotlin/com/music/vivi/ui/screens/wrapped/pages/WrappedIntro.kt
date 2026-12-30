@@ -5,6 +5,7 @@
 
 package com.music.vivi.ui.screens.wrapped.pages
 
+import com.music.vivi.ui.component.SquircleShape
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -24,11 +25,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -90,7 +89,7 @@ fun WrappedIntro(onNext: () -> Unit) {
         visible = true
     }
 
-    val cookie9 = MaterialShapes.Cookie9Sided.toShape()
+    val cookie9 = SquircleShape
 
     Box(
         modifier = Modifier

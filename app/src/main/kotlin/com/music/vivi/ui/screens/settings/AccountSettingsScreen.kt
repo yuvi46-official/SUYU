@@ -5,6 +5,7 @@
 
 package com.music.vivi.ui.screens.settings
 
+import com.music.vivi.ui.component.SquircleShape
 import androidx.compose.ui.graphics.asImageBitmap
 import kotlinx.coroutines.launch
 import androidx.compose.material3.Surface
@@ -31,8 +32,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
-import androidx.compose.material3.MaterialShapes
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -333,7 +332,7 @@ fun AccountSettingsScreen(
                         Box(
                             modifier = Modifier
                                 .size(24.dp)
-                                .clip(MaterialShapes.Cookie7Sided.toShape())
+                                .clip(SquircleShape)
                                 .background(MaterialTheme.colorScheme.primary),
                             contentAlignment = Alignment.Center,
                         ) {

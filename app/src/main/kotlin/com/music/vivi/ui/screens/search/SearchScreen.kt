@@ -5,6 +5,7 @@
 
 package com.music.vivi.ui.screens.search
 
+import com.music.vivi.ui.component.SquircleShape
 import com.music.vivi.ui.component.SuyuRefreshIndicator
 import android.Manifest
 import android.content.Intent
@@ -148,8 +149,6 @@ import java.net.URLEncoder
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.material3.MaterialShapes
-import androidx.compose.material3.toShape
 import androidx.compose.ui.text.font.FontWeight
 
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -822,7 +821,7 @@ fun SearchScreen(
                         contentAlignment = Alignment.Center,
                         modifier = Modifier
                             .size(48.dp)
-                            .clip(MaterialShapes.Cookie9Sided.toShape())
+                            .clip(SquircleShape)
                             .background(MaterialTheme.colorScheme.secondaryContainer)
                     ) {
                         Icon(

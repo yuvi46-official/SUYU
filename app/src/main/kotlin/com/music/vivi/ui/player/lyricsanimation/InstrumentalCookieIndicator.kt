@@ -1,5 +1,11 @@
 package com.music.vivi.ui.player.lyricsanimation
 
+import com.music.vivi.ui.component.SquircleShape
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.graphics.asAndroidPath
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.geometry.Size
 import android.graphics.Matrix
 import android.graphics.Path as AndroidPath
 import android.graphics.RectF
@@ -62,47 +68,9 @@ private val COOKIE_EASING = CubicBezierEasing(0.41f, 0f, 0.12f, 0.99f)
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 private object CookiePolygonCache {
     val path: AndroidPath by lazy {
-        val rawPath = runCatching {
-            MaterialShapes.Cookie9Sided.toPath()
-        }.getOrElse {
-            buildScallopedCookiePath(lobes = 9, outerRadius = 1f, innerRadius = 0.82f)
-        }
-
-        // Center the path at (0, 0) and normalize radius to 1.0f
-        val bounds = RectF()
-        rawPath.computeBounds(bounds, true)
-        val normalized = AndroidPath()
-        val matrix = Matrix()
-        matrix.postTranslate(-bounds.centerX(), -bounds.centerY())
-        val maxExtent = maxOf(bounds.width(), bounds.height()).takeIf { it > 0.001f } ?: 1f
-        val scale = 2f / maxExtent
-        matrix.postScale(scale, scale)
-        rawPath.transform(matrix, normalized)
-        normalized
-    }
-
-    private fun buildScallopedCookiePath(lobes: Int, outerRadius: Float, innerRadius: Float): AndroidPath {
-        val path = AndroidPath()
-        val totalPoints = lobes * 2
-        val angleStep = (2f * PI.toFloat()) / totalPoints
-
-        var first = true
-        for (i in 0 until totalPoints) {
-            val isPeak = i % 2 == 0
-            val r = if (isPeak) outerRadius else innerRadius
-            val angle = i * angleStep - (PI.toFloat() / 2f)
-            val x = r * cos(angle)
-            val y = r * sin(angle)
-
-            if (first) {
-                path.moveTo(x, y)
-                first = false
-            } else {
-                path.lineTo(x, y)
-            }
-        }
-        path.close()
-        return path
+        // Squircle centred at (0, 0) with radius 1
+        val outline = SquircleShape.createOutline(Size(2f, 2f), LayoutDirection.Ltr, Density(1f)) as Outline.Generic
+        AndroidPath(outline.path.asAndroidPath()).apply { offset(-1f, -1f) }
     }
 }
 

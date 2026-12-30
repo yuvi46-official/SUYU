@@ -5,6 +5,7 @@
 
 package com.music.vivi.ui.screens.search
 
+import com.music.vivi.ui.component.SquircleShape
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -59,7 +60,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LoadingIndicator
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -68,7 +68,6 @@ import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -656,7 +655,7 @@ fun OnlineSearchResult(
                         contentAlignment = Alignment.Center,
                         modifier = Modifier
                             .size(48.dp)
-                            .clip(MaterialShapes.Cookie9Sided.toShape())
+                            .clip(SquircleShape)
                             .background(MaterialTheme.colorScheme.secondaryContainer)
                     ) {
                         Icon(

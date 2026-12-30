@@ -7,6 +7,7 @@
 
 package com.music.vivi.ui.screens.setup
 
+import com.music.vivi.ui.component.SquircleShape
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -19,8 +20,6 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import com.music.vivi.ui.screens.account.SuyuAccountScreen
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.material3.toShape
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.Image
 import android.Manifest
@@ -846,7 +845,7 @@ fun SetupWizardScreen(
 
                             Spacer(Modifier.height(8.dp))
 
-                            val cookieShape = MaterialShapes.Cookie7Sided.toShape()
+                            val cookieShape = SquircleShape
 
                             ExpressiveSettingGroup(
                                 items = listOf(

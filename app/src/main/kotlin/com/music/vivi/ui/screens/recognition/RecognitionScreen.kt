@@ -11,6 +11,7 @@
 
 package com.music.vivi.ui.screens.recognition
 
+import com.music.vivi.ui.component.SquircleShape
 import android.Manifest
 import android.content.pm.PackageManager
 import android.content.res.Configuration
@@ -57,14 +58,12 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -323,7 +322,7 @@ fun RecognitionScreen(
                 )
 
                 is RecognitionStatus.NoMatch -> MessageState(
-                    shape = MaterialShapes.Sunny.toShape(),
+                    shape = SquircleShape,
                     icon = R.drawable.close,
                     title = stringResource(R.string.no_match_found),
                     message = status.message,
@@ -333,7 +332,7 @@ fun RecognitionScreen(
                 )
 
                 is RecognitionStatus.Error -> MessageState(
-                    shape = MaterialShapes.Sunny.toShape(),
+                    shape = SquircleShape,
                     icon = R.drawable.error,
                     title = stringResource(R.string.recognition_error),
                     message = status.message,
@@ -408,8 +407,8 @@ private fun ReadyState(
     isLandscape: Boolean = false
 ) {
     val colors = MaterialTheme.colorScheme
-    val cookie9 = MaterialShapes.Cookie9Sided.toShape()
-    val cookie12 = MaterialShapes.Cookie12Sided.toShape()
+    val cookie9 = SquircleShape
+    val cookie12 = SquircleShape
 
     if (isLandscape) {
         Row(
@@ -540,8 +539,8 @@ private fun ListeningState(
     isLandscape: Boolean = false
 ) {
     val colors = MaterialTheme.colorScheme
-    val cookie9 = MaterialShapes.Cookie9Sided.toShape()
-    val cookie12 = MaterialShapes.Cookie12Sided.toShape()
+    val cookie9 = SquircleShape
+    val cookie12 = SquircleShape
 
     // Only the sound bars animate while listening.
     val transition = rememberInfiniteTransition(label = "equalizer")
@@ -726,8 +725,8 @@ private fun ListeningState(
 @Composable
 private fun ProcessingState(isLandscape: Boolean = false) {
     val colors = MaterialTheme.colorScheme
-    val cookie9 = MaterialShapes.Cookie9Sided.toShape()
-    val cookie12 = MaterialShapes.Cookie12Sided.toShape()
+    val cookie9 = SquircleShape
+    val cookie12 = SquircleShape
 
     val infiniteTransition = rememberInfiniteTransition(label = "processing_rotate")
     val rotation by infiniteTransition.animateFloat(
@@ -891,8 +890,8 @@ private fun SuccessState(
 
     val database = LocalDatabase.current
     val colors = MaterialTheme.colorScheme
-    val cookie9 = MaterialShapes.Cookie9Sided.toShape()
-    val clover = MaterialShapes.Clover4Leaf.toShape()
+    val cookie9 = SquircleShape
+    val clover = SquircleShape
 
     var artistImageUrl by remember(result.artist) { mutableStateOf<String?>(null) }
     var albumImageUrl by remember(result.album, result.coverArtHqUrl, result.coverArtUrl) {

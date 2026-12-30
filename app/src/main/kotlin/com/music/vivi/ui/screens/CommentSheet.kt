@@ -4,6 +4,7 @@
  */
 package com.music.vivi.ui.screens
 
+import com.music.vivi.ui.component.SquircleShape
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
@@ -44,14 +45,12 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LoadingIndicator
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -159,7 +158,7 @@ fun CommentSheet(
     val focusRequester = remember { FocusRequester() }
     val clipboardManager = LocalClipboardManager.current
     val isDark = isSystemInDarkTheme()
-    val cookie12 = MaterialShapes.Cookie12Sided.toShape()
+    val cookie12 = SquircleShape
 
     val currentUserName = remember(accountName, accountNamePref) {
         accountName.ifBlank { accountNamePref }
@@ -1100,7 +1099,7 @@ private fun CommentCard(
             val avatarSize = if (isHero) 42.dp else if (isReply) 28.dp else 36.dp
             val avatarIconSize = if (isHero) 22.dp else if (isReply) 16.dp else 20.dp
             val authorName = renderer.authorText?.runs?.firstOrNull()?.text.orEmpty()
-            val cookie12 = MaterialShapes.Cookie12Sided.toShape()
+            val cookie12 = SquircleShape
 
             if (!authorThumbnailUrl.isNullOrBlank()) {
                 AsyncImage(
