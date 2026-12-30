@@ -27,29 +27,59 @@ import com.music.vivi.LocalDatabase
 import com.music.vivi.db.entities.ArtistEntity
 import kotlinx.coroutines.launch
 import java.time.LocalDateTime
+import androidx.activity.compose.BackHandler
+import androidx.compose.ui.res.painterResource
+import com.music.vivi.R
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 
 private val Bg = Color(0xFF151112)
 private val Accent = Color(0xFFFF8590)
 private val OnAccent = Color(0xFF2A070B)
 private val Text1 = Color(0xFFF4EEEF)
 private val Muted = Color(0xFFB9B0B2)
-private val Languages = listOf("Hindi", "English", "Punjabi", "Tamil", "Telugu", "Bengali", "Marathi", "Bhojpuri")
+private val Languages = listOf("Hindi", "English", "Punjabi", "Tamil", "Telugu", "Bengali", "Marathi", "Bhojpuri", "Haryanvi", "Gujarati", "Malayalam", "Kannada")
+private val Green = Color(0xFF1DB954)
+private val PopularArtists = listOf("Arijit Singh", "Shreya Ghoshal", "Anuv Jain", "Shaan", "Yo Yo Honey Singh",
+    "Sonu Nigam", "Armaan Malik", "Neha Kakkar", "Jubin Nautiyal", "Atif Aslam", "KK", "Sunidhi Chauhan",
+    "A. R. Rahman", "Pritam", "Badshah", "Diljit Dosanjh", "AP Dhillon", "Karan Aujla", "Sidhu Moose Wala",
+    "Darshan Raval", "B Praak", "Mohit Chauhan", "Kishore Kumar", "Lata Mangeshkar", "Udit Narayan",
+    "Alka Yagnik", "Anirudh Ravichander", "Sid Sriram", "Taylor Swift", "The Weeknd")
+// back jaakar aane par pasand bani rahe
+private var savedPicks = listOf<ArtistItem>()
+
+private suspend fun findArtists(query: String) =
+    YouTube.search(query, YouTube.SearchFilter.FILTER_ARTIST)
+        .getOrNull()?.items?.filterIsInstance<ArtistItem>().orEmpty()
 
 @Composable
-fun SuyuPersonalize(onFinished: () -> Unit) {
+fun SuyuPersonalize(onBack: () -> Unit, onFinished: () -> Unit) {
     val database = LocalDatabase.current
     val scope = rememberCoroutineScope()
     var languages by remember { mutableStateOf(listOf<String>()) }
     var artists by remember { mutableStateOf(listOf<ArtistItem>()) }
-    var picked by remember { mutableStateOf(listOf<ArtistItem>()) }
+    var picked by remember { mutableStateOf(savedPicks) }
+    var query by remember { mutableStateOf("") }
     var done by remember { mutableStateOf(false) }
 
-    LaunchedEffect(languages) {
-        val found = languages.flatMap { lang ->
-            YouTube.search("$lang singers", YouTube.SearchFilter.FILTER_ARTIST)
-                .getOrNull()?.items?.filterIsInstance<ArtistItem>().orEmpty()
+    LaunchedEffect(picked) { savedPicks = picked }
+    BackHandler { if (done) done = false else onBack() }
+    LaunchedEffect(languages, query) {
+        if (query.isNotBlank()) {
+            delay(400)
+            artists = findArtists(query)
+            return@LaunchedEffect
         }
-        artists = (picked + found).distinctBy { it.id }
+        val found = mutableListOf<ArtistItem>()
+        fun show() { artists = (picked + found).distinctBy { it.id } }
+        languages.forEach { found += findArtists("$it singers"); show() }
+        PopularArtists.chunked(6).forEach { group ->
+            coroutineScope { group.map { async { findArtists(it).firstOrNull() } }.awaitAll() }
+                .filterNotNull().let { found += it }
+            show()
+        }
     }
 
     fun toggle(artist: ArtistItem) {
@@ -82,11 +112,14 @@ fun SuyuPersonalize(onFinished: () -> Unit) {
         Modifier.fillMaxSize().background(Bg).windowInsetsPadding(WindowInsets.safeDrawing).padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        IconButton(onClick = { if (done) done = false else onBack() }, modifier = Modifier.align(Alignment.Start)) {
+            Icon(painterResource(R.drawable.arrow_back), "Back", tint = Text1)
+        }
         if (done) {
             Spacer(Modifier.weight(1f))
             if (picked.isNotEmpty()) {
                 Row(horizontalArrangement = Arrangement.spacedBy((-16).dp), verticalAlignment = Alignment.CenterVertically) {
-                    picked.take(3).forEachIndexed { i, a -> Face(a, if (i == 1) 132.dp else 104.dp, true) }
+                    picked.take(3).forEachIndexed { i, a -> Face(a, if (i == 1) 80.dp else 64.dp, true) }
                 }
                 Spacer(Modifier.height(24.dp))
             }
@@ -98,6 +131,10 @@ fun SuyuPersonalize(onFinished: () -> Unit) {
         } else {
             Text("Choose 3 or more artists you like", color = Text1, fontSize = 28.sp,
                 lineHeight = 34.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth().padding(top = 8.dp),
+                placeholder = { Text("Search artists") }, singleLine = true, shape = CircleShape,
+                colors = OutlinedTextFieldDefaults.colors(focusedTextColor = Text1, unfocusedTextColor = Text1,
+                    focusedBorderColor = Green, cursorColor = Green))
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Languages.forEach { lang ->
@@ -133,7 +170,7 @@ private fun Face(artist: ArtistItem, size: androidx.compose.ui.unit.Dp, ring: Bo
     AsyncImage(
         model = artist.thumbnail, contentDescription = artist.title, contentScale = ContentScale.Crop,
         modifier = Modifier.size(size).clip(CircleShape).background(Color(0xFF2B2426))
-            .then(if (ring) Modifier.border(3.dp, Accent, CircleShape) else Modifier)
+            .then(if (ring) Modifier.border(4.dp, Green, CircleShape) else Modifier)
     )
 }
 

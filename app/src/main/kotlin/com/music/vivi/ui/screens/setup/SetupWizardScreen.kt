@@ -204,15 +204,21 @@ fun SetupWizardScreen(
     var askSuyuLogin by rememberSaveable { mutableStateOf(false) }
     var personalize by rememberSaveable { mutableStateOf(false) }
     if (personalize) {
-        SuyuPersonalize(onFinished)
+        SuyuPersonalize(onBack = { personalize = false }, onFinished = onFinished)
         return
     }
     if (askSuyuLogin) {
+        BackHandler { askSuyuLogin = false }
+        Box {
         SuyuAccountScreen(
             onDone = { personalize = true },
             skipLabel = "Skip",
             modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing)
         )
+        IconButton(onClick = { askSuyuLogin = false }, modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
+            Icon(painterResource(R.drawable.arrow_back), "Back")
+        }
+        }
         return
     }
 
