@@ -439,10 +439,21 @@ fun SetupWizardScreen(
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
+            .then(if (currentStep == 0) Modifier.drawBehind {
+                            // WelcomeAurora (design C)
+                            fun glow(color: Color, x: Float, y: Float) {
+                                val center = Offset(size.width * x, size.height * y)
+                                val radius = size.width * 0.9f
+                                drawCircle(Brush.radialGradient(listOf(color, Color.Transparent), center, radius), radius, center)
+                            }
+                            drawRect(Color(0xFF151112))
+                            glow(Color(0x99FF8590), 0.2f, 0.15f)
+                            glow(Color(0x887C4DFF), 0.9f, 0.4f)
+                        } else Modifier)
             .navigationBarsPadding()
     ) {
         AnimatedVisibility(
-            visible = currentStep == 0,
+            visible = false, // wavy rings band
             enter = fadeIn(tween(250)),
             exit = fadeOut(tween(250))
         ) {
@@ -591,17 +602,7 @@ fun SetupWizardScreen(
                     ) {
                     CompositionLocalProvider(LocalContentColor provides Color(0xFFF4EEEF)) {
                     BoxWithConstraints(
-                        modifier = Modifier.fillMaxSize().drawBehind {
-                            // WelcomeAurora (design C)
-                            fun glow(color: Color, x: Float, y: Float) {
-                                val center = Offset(size.width * x, size.height * y)
-                                val radius = size.width * 0.9f
-                                drawCircle(Brush.radialGradient(listOf(color, Color.Transparent), center, radius), radius, center)
-                            }
-                            drawRect(Color(0xFF151112))
-                            glow(Color(0x99FF8590), 0.2f, 0.15f)
-                            glow(Color(0x887C4DFF), 0.9f, 0.4f)
-                        }
+                        modifier = Modifier.fillMaxSize()
                     ) {
                         val screenHeight = maxHeight
                         Column(
@@ -736,8 +737,8 @@ fun SetupWizardScreen(
                                         shape = RoundedCornerShape(
                                             topStart = 20.dp,
                                             bottomStart = 20.dp,
-                                            topEnd = 4.dp,
-                                            bottomEnd = 4.dp
+                                            topEnd = 20.dp,
+                                            bottomEnd = 20.dp
                                         ),
                                         color = MaterialTheme.colorScheme.surfaceContainerHigh
                                     ) {
@@ -750,20 +751,25 @@ fun SetupWizardScreen(
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
-                                    Surface(shape = RoundedCornerShape(16.dp), color = Color(0xFF2B2426)) {
-                                        Row(
-                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                        ) {
-                                            Surface(shape = RoundedCornerShape(50), color = Color(0xFF7C4DFF)) {
-                                                Text("🎧", modifier = Modifier.padding(5.dp), fontSize = 12.sp)
-                                            }
-                                            Column {
-                                                Text("Yuvraj Urang", fontSize = 12.sp, fontWeight = FontWeight.Bold,
-                                                    fontFamily = GoogleSansFlex, color = Color(0xFFF4EEEF))
-                                                Text("✔ Lead Developer", fontSize = 10.sp,
-                                                    fontFamily = GoogleSansFlex, color = Color(0xFFB9B0B2))
+                                }
+
+                                Spacer(Modifier.height(10.dp))
+
+                                Surface(shape = RoundedCornerShape(20.dp), color = Color(0xFF2B2426)) {
+                                    Row(
+                                        modifier = Modifier.padding(start = 12.dp, end = 20.dp, top = 10.dp, bottom = 10.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                    ) {
+                                        Surface(shape = RoundedCornerShape(50), color = Color(0xFF7C4DFF), modifier = Modifier.size(36.dp)) {
+                                            Box(contentAlignment = Alignment.Center) { Text("🎧", fontSize = 16.sp) }
+                                        }
+                                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                            Text("Yuvraj Urang", fontSize = 15.sp, fontWeight = FontWeight.Bold,
+                                                fontFamily = GoogleSansFlex, color = Color(0xFFFF8590))
+                                            Surface(shape = RoundedCornerShape(50), color = Color(0xFF443A3D)) {
+                                                Text("✔ Lead Developer", modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp),
+                                                    fontSize = 11.sp, fontFamily = GoogleSansFlex, color = Color(0xFFF4EEEF))
                                             }
                                         }
                                     }

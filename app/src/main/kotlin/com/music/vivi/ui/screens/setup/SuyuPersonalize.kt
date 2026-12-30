@@ -88,12 +88,12 @@ fun SuyuPersonalize(onBack: () -> Unit, onFinished: () -> Unit) {
             return
         }
         picked = picked + artist
+        if (picked.size < 4) return
         scope.launch {
             val similar = YouTube.artist(artist.id).getOrNull()?.sections
                 ?.flatMap { it.items }?.filterIsInstance<ArtistItem>().orEmpty()
-                .filter { s -> artists.none { it.id == s.id } }.take(3)
-            val at = artists.indexOfFirst { it.id == artist.id } + 1
-            artists = (artists.take(at) + similar + artists.drop(at)).distinctBy { it.id }
+                .filter { s -> picked.none { it.id == s.id } }.take(6)
+            artists = (picked + similar + artists.shuffled()).distinctBy { it.id }
         }
     }
 
@@ -109,7 +109,7 @@ fun SuyuPersonalize(onBack: () -> Unit, onFinished: () -> Unit) {
     }
 
     Column(
-        Modifier.fillMaxSize().background(Bg).windowInsetsPadding(WindowInsets.safeDrawing).padding(24.dp),
+        Modifier.fillMaxSize().background(Bg).windowInsetsPadding(WindowInsets.safeDrawing).padding(start = 24.dp, end = 24.dp, top = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         IconButton(onClick = { if (done) done = false else onBack() }, modifier = Modifier.align(Alignment.Start)) {
@@ -129,8 +129,6 @@ fun SuyuPersonalize(onBack: () -> Unit, onFinished: () -> Unit) {
             Spacer(Modifier.weight(1f))
             Cta("Start listening", onFinished)
         } else {
-            Text("Choose 3 or more artists you like", color = Text1, fontSize = 28.sp,
-                lineHeight = 34.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth().padding(top = 8.dp),
                 placeholder = { Text("Search artists") }, singleLine = true, shape = CircleShape,
                 colors = OutlinedTextFieldDefaults.colors(focusedTextColor = Text1, unfocusedTextColor = Text1,
@@ -147,7 +145,7 @@ fun SuyuPersonalize(onBack: () -> Unit, onFinished: () -> Unit) {
                     )
                 }
             }
-            Text(if (languages.isEmpty()) "Pick your music language" else "Similar artists appear as you choose",
+            Text("Pick your favourite artists",
                 color = Muted, modifier = Modifier.fillMaxWidth())
             LazyVerticalGrid(GridCells.Fixed(3), Modifier.weight(1f).padding(vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)) {
