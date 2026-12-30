@@ -1554,12 +1554,14 @@ class MainActivity : ComponentActivity() {
                     enter = fadeIn(tween(300)),
                     exit = fadeOut(tween(300))
                 ) {
+                    CompositionLocalProvider(LocalDatabase provides database) {
                     SetupWizardScreen(
                         onFinished = {
                             setLastSeenStarPromptVersion(currentVersion)
                             onSetupCompletedChange(true)
                         }
                     )
+                    }
                 }
             }
         }
