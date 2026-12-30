@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="suyu_a_weak_pw">Password needs 8+ characters with a capital letter, a small letter, a number and a symbol.</string>
+    <string name="suyu_a_show_pw">Show password</string>
+    <string name="suyu_a_hide_pw">Hide password</string>
+    <string name="suyu_s_connect">Connect</string>
+    <string name="suyu_s_connected">Connected</string>
+    <string name="suyu_s_sign_in">Sign in or create an account</string>
+</resources>

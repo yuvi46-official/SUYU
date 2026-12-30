@@ -168,7 +168,7 @@ fun SuyuAccountScreen(
 
     fun validNewPassword(): Boolean {
         error = when {
-            password.length < 6 -> context.getString(R.string.suyu_a_short_pw)
+            !isStrongPassword(password) -> context.getString(R.string.suyu_a_weak_pw)
             password != confirm -> context.getString(R.string.suyu_a_pw_mismatch)
             else -> null
         }
@@ -237,6 +237,7 @@ fun SuyuAccountScreen(
                         Header(stringResource(R.string.suyu_a_set_pw), email)
                         Input(stringResource(R.string.suyu_a_password), password, KeyboardType.Password) { password = it }
                         Input(stringResource(R.string.suyu_a_confirm_pw), confirm, KeyboardType.Password) { confirm = it }
+                        Text(stringResource(R.string.suyu_a_weak_pw), fontSize = 12.sp, color = Muted)
                         ErrorText(error)
                         MainButton(stringResource(R.string.suyu_a_create), busy) {
                             if (validNewPassword()) run({ SuyuAuth.signUp(context, email, password) }, ::loggedIn)
@@ -427,13 +428,26 @@ private fun Header(title: String, subtitle: String) {
 
 @Composable
 private fun Input(label: String, value: String, type: KeyboardType, onChange: (String) -> Unit) {
+    // PasswordField: eye button se show/hide
+    var show by remember { mutableStateOf(false) }
+    val secret = type == KeyboardType.Password
     OutlinedTextField(
         value = value,
         onValueChange = onChange,
         label = { Text(label) },
         singleLine = true,
         shape = RoundedCornerShape(14.dp),
-        visualTransformation = if (type == KeyboardType.Password) PasswordVisualTransformation() else VisualTransformation.None,
+        visualTransformation = if (secret && !show) PasswordVisualTransformation() else VisualTransformation.None,
+        trailingIcon = if (secret) {
+            {
+                androidx.compose.material3.IconButton(onClick = { show = !show }) {
+                    androidx.compose.material3.Icon(
+                        androidx.compose.ui.res.painterResource(if (show) R.drawable.suyu_eye_off else R.drawable.suyu_eye),
+                        contentDescription = stringResource(if (show) R.string.suyu_a_hide_pw else R.string.suyu_a_show_pw)
+                    )
+                }
+            }
+        } else null,
         keyboardOptions = KeyboardOptions(keyboardType = type),
         modifier = Modifier.fillMaxWidth()
     )
@@ -477,3 +491,8 @@ private fun Item(title: String, value: String, onClick: (() -> Unit)? = null) {
         }
     }
 }
+
+/** 8+ characters with a capital letter, a small letter, a number and a symbol. */
+private fun isStrongPassword(p: String) = p.length >= 8 &&
+    p.any { it.isUpperCase() } && p.any { it.isLowerCase() } && p.any { it.isDigit() } &&
+    p.any { !it.isLetterOrDigit() && !it.isWhitespace() }

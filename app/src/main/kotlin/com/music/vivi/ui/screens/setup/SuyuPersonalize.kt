@@ -125,12 +125,13 @@ fun SuyuPersonalize(onBack: () -> Unit, onFinished: () -> Unit) {
 
     if (failed && artists.isEmpty() && !done) {
         Column(
-            Modifier.fillMaxSize().background(Bg).windowInsetsPadding(WindowInsets.safeDrawing).padding(horizontal = 24.dp, vertical = 8.dp),
+            Modifier.fillMaxSize().background(Bg).windowInsetsPadding(WindowInsets.safeDrawing),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             IconButton(onClick = onBack, modifier = Modifier.align(Alignment.Start)) {
                 Icon(painterResource(R.drawable.arrow_back), "Back", tint = Text1)
             }
+            Column(Modifier.weight(1f).padding(start = 24.dp, end = 24.dp, bottom = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Spacer(Modifier.weight(1f))
             Icon(painterResource(R.drawable.cloud_off_listentogether), null, Modifier.size(72.dp), tint = Accent)
             Spacer(Modifier.height(16.dp))
@@ -138,18 +139,20 @@ fun SuyuPersonalize(onBack: () -> Unit, onFinished: () -> Unit) {
             Spacer(Modifier.weight(1f))
             Cta(stringResource(R.string.suyu_retry)) { failed = false; retry++ }
             TextButton(onClick = { picked = emptyList(); done = true }) { Text(stringResource(R.string.suyu_skip), color = Accent) }
+            }
         }
         return
     }
 
     Column(
-        Modifier.fillMaxSize().background(Bg).windowInsetsPadding(WindowInsets.safeDrawing).padding(start = 24.dp, end = 24.dp, top = 8.dp),
+        Modifier.fillMaxSize().background(Bg).windowInsetsPadding(WindowInsets.safeDrawing),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        IconButton(onClick = { if (done) done = false else onBack() }, modifier = Modifier.align(Alignment.Start)) {
+            Icon(painterResource(R.drawable.arrow_back), "Back", tint = Text1)
+        }
+        Column(Modifier.weight(1f).padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         if (done) {
-            IconButton(onClick = { done = false }, modifier = Modifier.align(Alignment.Start)) {
-                Icon(painterResource(R.drawable.arrow_back), "Back", tint = Text1)
-            }
             Spacer(Modifier.weight(1f))
             if (picked.isNotEmpty()) {
                 Row(horizontalArrangement = Arrangement.spacedBy((-16).dp), verticalAlignment = Alignment.CenterVertically) {
@@ -163,15 +166,10 @@ fun SuyuPersonalize(onBack: () -> Unit, onFinished: () -> Unit) {
             Spacer(Modifier.weight(1f))
             Cta(stringResource(R.string.suyu_start_listening), onFinished)
         } else {
-            Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) {
-                Icon(painterResource(R.drawable.arrow_back), "Back", tint = Text1)
-            }
-            OutlinedTextField(query, { query = it }, Modifier.weight(1f),
+            OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(),
                 placeholder = { Text(stringResource(R.string.suyu_search_artists)) }, singleLine = true, shape = CircleShape,
                 colors = OutlinedTextFieldDefaults.colors(focusedTextColor = Text1, unfocusedTextColor = Text1,
                     focusedBorderColor = Green, cursorColor = Green))
-            }
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Languages.forEach { lang ->
@@ -198,6 +196,7 @@ fun SuyuPersonalize(onBack: () -> Unit, onFinished: () -> Unit) {
             }
             Cta(if (picked.isEmpty()) stringResource(R.string.suyu_continue) else stringResource(R.string.suyu_continue_selected, picked.size), ::save)
             TextButton(onClick = { picked = emptyList(); done = true }) { Text(stringResource(R.string.suyu_skip), color = Accent) }
+        }
         }
     }
 }

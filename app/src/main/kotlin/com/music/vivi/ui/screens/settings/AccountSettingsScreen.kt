@@ -5,6 +5,9 @@
 
 package com.music.vivi.ui.screens.settings
 
+import androidx.compose.material3.Surface
+import com.music.vivi.ui.theme.SuyuColors
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -112,50 +115,42 @@ fun AccountSettingsScreen(
         )
         Spacer(Modifier.height(16.dp))
 
-            val suyuContext = androidx.compose.ui.platform.LocalContext.current
             val (spotifySession, _) = rememberPreference(SpotifySessionKey, "")
             val (discordToken, _) = rememberPreference(DiscordTokenKey, "")
             val (lastfmSession, _) = rememberPreference(LastFMSessionKey, "")
+            val (listenBrainzToken, _) = rememberPreference(com.music.vivi.constants.ListenBrainzTokenKey, "")
+            val connect = stringResource(R.string.suyu_s_connect)
+            val connected = stringResource(R.string.suyu_s_connected)
 
-            Surface(
-                onClick = { navController.navigate("suyu_account") },
-                shape = RoundedCornerShape(14.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Row(modifier = Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(painterResource(R.drawable.person), null, Modifier.size(28.dp))
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text("SUYU Account", style = MaterialTheme.typography.titleMedium)
-                        Text(
-                            com.music.vivi.account.SuyuAuth.email(suyuContext) ?: "Sign in or create an account",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Icon(painterResource(R.drawable.chevron_right_px), null, Modifier.size(22.dp))
-                }
-            }
-
-            Spacer(Modifier.height(18.dp))
             Text(
-                "Optional logins",
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                stringResource(R.string.account),
+                style = MaterialTheme.typography.headlineLarge,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
             )
-            Spacer(Modifier.height(4.dp))
-            OptionalLoginRow(R.drawable.google, "YouTube", if (isLoggedIn) accountName else "Connect") {
+            Spacer(Modifier.height(16.dp))
+            SuyuCard { navController.navigate("suyu_account") }
+
+            Spacer(Modifier.height(24.dp))
+            Text(
+                connect,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+            )
+            Spacer(Modifier.height(12.dp))
+            OptionalLoginRow(R.drawable.google, "YouTube Music", if (isLoggedIn) accountName else connect) {
                 navController.navigate(if (isLoggedIn) "account" else "login")
             }
-            OptionalLoginRow(R.drawable.spotify, "Spotify", if (spotifySession.isNotEmpty()) "Connected" else "Connect") {
+            OptionalLoginRow(R.drawable.spotify, "Spotify", if (spotifySession.isNotEmpty()) connected else connect) {
                 navController.navigate("settings/integrations/spotify")
             }
-            OptionalLoginRow(R.drawable.discord, "Discord", if (discordToken.isNotEmpty()) "Connected" else "Connect") {
+            OptionalLoginRow(R.drawable.discord, "Discord", if (discordToken.isNotEmpty()) connected else connect) {
                 navController.navigate("settings/integrations/discord")
             }
-            OptionalLoginRow(R.drawable.lastfm, "Last.fm", if (lastfmSession.isNotEmpty()) "Connected" else "Connect") {
+            OptionalLoginRow(R.drawable.lastfm, "Last.fm", if (lastfmSession.isNotEmpty()) connected else connect) {
                 navController.navigate("settings/integrations/lastfm")
+            }
+            OptionalLoginRow(R.drawable.listenbrainz, "ListenBrainz", if (listenBrainzToken.isNotEmpty()) connected else connect) {
+                navController.navigate("settings/integrations/listenbrainz")
             }
 
             if (isLoggedIn) {
@@ -531,7 +526,7 @@ fun AccountSettingsScreen(
         }
 
     TopAppBar(
-        title = { Text(stringResource(R.string.account)) },
+        title = {},
         navigationIcon = {
             IconButton(
                 onClick = navController::navigateUp,
@@ -593,24 +588,67 @@ fun buildSyncCategoryItem(
 }
 
 @Composable
-private fun OptionalLoginRow(icon: Int, name: String, status: String, onClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(horizontal = 4.dp, vertical = 9.dp),
-        verticalAlignment = Alignment.CenterVertically
+private fun SuyuCard(onClick: () -> Unit) {
+    val context = LocalContext.current
+    val email = com.music.vivi.account.SuyuAuth.email(context)
+    val name = com.music.vivi.account.SuyuAuth.name(context)
+    val photo = com.music.vivi.account.SuyuAuth.avatarFile(context)?.takeIf { email != null && it.exists() }
+    Surface(
+        onClick = onClick,
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
+        color = Color(0xFF2A1A1D),
+        border = androidx.compose.foundation.BorderStroke(1.dp, SuyuColors.Accent),
+        modifier = Modifier.fillMaxWidth()
     ) {
-        Icon(
-            painterResource(icon), null, Modifier.size(20.dp),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(Modifier.width(12.dp))
-        Text(name, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-        Text(
-            status,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier.size(72.dp).clip(androidx.compose.foundation.shape.CircleShape)
+                    .background(SuyuColors.Card)
+            ) {
+                if (photo != null) {
+                    coil3.compose.AsyncImage(photo, null, Modifier.size(72.dp), contentScale = ContentScale.Crop)
+                } else {
+                    Text((name.ifBlank { email ?: "S" }).take(1).uppercase(), color = SuyuColors.Text1,
+                        style = MaterialTheme.typography.headlineMedium)
+                }
+            }
+            Spacer(Modifier.width(16.dp))
+            Column {
+                Text("SUYU Account", color = SuyuColors.Accent, style = MaterialTheme.typography.titleMedium,
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                if (email != null) {
+                    Text(name.ifBlank { stringResource(R.string.suyu_a_your_name) }, color = SuyuColors.Text1)
+                    Text(email, color = SuyuColors.Muted, style = MaterialTheme.typography.bodySmall)
+                } else {
+                    Text(stringResource(R.string.suyu_s_sign_in), color = SuyuColors.Muted,
+                        style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun OptionalLoginRow(icon: Int, name: String, status: String, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(22.dp),
+        color = SuyuColors.Field,
+        modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp)
+    ) {
+        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier.size(40.dp).clip(androidx.compose.foundation.shape.CircleShape)
+                    .background(Color(0xFF4A4244))
+            ) {
+                Icon(painterResource(icon), null, Modifier.size(20.dp), tint = SuyuColors.Text1)
+            }
+            Spacer(Modifier.width(14.dp))
+            Text(name, color = SuyuColors.Text1, style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.weight(1f))
+            Text("$status \u203a", color = SuyuColors.Muted, style = MaterialTheme.typography.bodySmall, maxLines = 1)
+        }
     }
 }

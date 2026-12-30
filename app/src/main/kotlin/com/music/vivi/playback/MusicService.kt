@@ -3031,6 +3031,7 @@ class MusicService :
 
         // Auto load more songs from queue
         maybeLoadMore(reason)
+        keepPlayingWithRadio()
 
         // Pre-resolve the next track's stream URL so the transition feels instant
         prefetchNextTrack()
@@ -3038,6 +3039,45 @@ class MusicService :
         // Save state when media item changes
         if (dataStore.get(PersistentQueueKey, true)) {
             saveQueueToDisk()
+        }
+    }
+
+    private var radioExtendJob: Job? = null
+
+    /**
+     * Infinite playback: when the queue is about to run out and has no next page,
+     * appends radio songs based on the last track.
+     */
+    private fun keepPlayingWithRadio() {
+        if (!dataStore.get(AutoLoadMoreKey, true)) return
+        if (player.repeatMode != REPEAT_MODE_OFF) return
+        if (listenTogetherManager.isInRoom && !listenTogetherManager.isHost) return
+        if (radioExtendJob?.isActive == true || playQueueJob?.isActive == true) return
+        if (player.mediaItemCount == 0 || player.mediaItemCount - player.currentMediaItemIndex > 2) return
+        val queue = currentQueue
+        if (queue.hasNextPage()) return
+        val seedId = player.getMediaItemAt(player.mediaItemCount - 1).mediaId
+
+        radioExtendJob = scope.launch(SilentHandler) {
+            val radio = withContext(Dispatchers.IO) {
+                YouTube.next(WatchEndpoint(videoId = seedId, playlistId = "RDAMVM$seedId"))
+                    .getOrNull()?.items.orEmpty()
+                    .map { it.toMediaItem() }
+                    .filterExplicit(dataStore.get(HideExplicitKey, false))
+                    .filterVideoSongs(dataStore.get(HideVideoSongsKey, false))
+            }
+            if (currentQueue !== queue) return@launch
+            val queued = (0 until player.mediaItemCount).map { player.getMediaItemAt(it).mediaId }.toSet()
+            val fresh = radio.filter { it.mediaId !in queued }
+            if (fresh.isEmpty()) return@launch
+            val ended = player.playbackState == Player.STATE_ENDED
+            val firstNew = player.mediaItemCount
+            player.addMediaItems(fresh)
+            if (ended) {
+                player.seekTo(firstNew, 0)
+                player.prepare()
+                player.play()
+            }
         }
     }
 
@@ -3199,6 +3239,8 @@ class MusicService :
     override fun onPlaybackStateChanged(
         @Player.State playbackState: Int,
     ) {
+        if (playbackState == Player.STATE_ENDED) keepPlayingWithRadio()
+
         // Force Repeat All if the player ignored it and ended playback
         if (playbackState == Player.STATE_ENDED) {
             val repeatMode = runBlocking { dataStore.get(RepeatModeKey, REPEAT_MODE_OFF) }
