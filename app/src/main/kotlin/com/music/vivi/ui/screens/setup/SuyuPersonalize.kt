@@ -30,18 +30,20 @@ import java.time.LocalDateTime
 import androidx.activity.compose.BackHandler
 import androidx.compose.ui.res.painterResource
 import com.music.vivi.R
+import com.music.vivi.ui.theme.SuyuColors
+import androidx.compose.ui.res.stringResource
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 
-private val Bg = Color(0xFF151112)
-private val Accent = Color(0xFFFF8590)
-private val OnAccent = Color(0xFF2A070B)
-private val Text1 = Color(0xFFF4EEEF)
-private val Muted = Color(0xFFB9B0B2)
+private val Bg = SuyuColors.Bg
+private val Accent = SuyuColors.Accent
+private val OnAccent = SuyuColors.OnAccent
+private val Text1 = SuyuColors.Text1
+private val Muted = SuyuColors.Muted
 private val Languages = listOf("Hindi", "English", "Punjabi", "Tamil", "Telugu", "Bengali", "Marathi", "Bhojpuri", "Haryanvi", "Gujarati", "Malayalam", "Kannada")
-private val Green = Color(0xFF1DB954)
+private val Green = SuyuColors.Green
 private val PopularArtists = listOf("Arijit Singh", "Shreya Ghoshal", "Anuv Jain", "Shaan", "Yo Yo Honey Singh",
     "Sonu Nigam", "Armaan Malik", "Neha Kakkar", "Jubin Nautiyal", "Atif Aslam", "KK", "Sunidhi Chauhan",
     "A. R. Rahman", "Pritam", "Badshah", "Diljit Dosanjh", "AP Dhillon", "Karan Aujla", "Sidhu Moose Wala",
@@ -52,7 +54,7 @@ private var savedPicks = listOf<ArtistItem>()
 
 private suspend fun findArtists(query: String) =
     YouTube.search(query, YouTube.SearchFilter.FILTER_ARTIST)
-        .getOrNull()?.items?.filterIsInstance<ArtistItem>().orEmpty()
+        .getOrNull()?.items?.filterIsInstance<ArtistItem>()
 
 @Composable
 fun SuyuPersonalize(onBack: () -> Unit, onFinished: () -> Unit) {
@@ -63,22 +65,35 @@ fun SuyuPersonalize(onBack: () -> Unit, onFinished: () -> Unit) {
     var picked by remember { mutableStateOf(savedPicks) }
     var query by remember { mutableStateOf("") }
     var done by remember { mutableStateOf(false) }
+    var failed by remember { mutableStateOf(false) }
+    var retry by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(picked) { savedPicks = picked }
     BackHandler { if (done) done = false else onBack() }
-    LaunchedEffect(languages, query) {
+    LaunchedEffect(languages, query, retry) {
+        failed = false
         if (query.isNotBlank()) {
             delay(400)
-            artists = findArtists(query)
+            val result = findArtists(query)
+            failed = result == null
+            artists = result.orEmpty()
             return@LaunchedEffect
         }
         val found = mutableListOf<ArtistItem>()
         fun show() { artists = (picked + found).distinctBy { it.id } }
-        languages.forEach { found += findArtists("$it singers"); show() }
-        PopularArtists.chunked(6).forEach { group ->
-            coroutineScope { group.map { async { findArtists(it).firstOrNull() } }.awaitAll() }
-                .filterNotNull().let { found += it }
+        var error = false
+        languages.forEach {
+            val result = findArtists("$it singers")
+            if (result == null) error = true
+            found += result.orEmpty()
             show()
+        }
+        PopularArtists.chunked(6).forEach { group ->
+            val results = coroutineScope { group.map { async { findArtists(it) } }.awaitAll() }
+            if (results.any { it == null }) error = true
+            found += results.mapNotNull { it?.firstOrNull() }
+            show()
+            failed = error && artists.isEmpty()
         }
     }
 
@@ -108,6 +123,25 @@ fun SuyuPersonalize(onBack: () -> Unit, onFinished: () -> Unit) {
         done = true
     }
 
+    if (failed && artists.isEmpty() && !done) {
+        Column(
+            Modifier.fillMaxSize().background(Bg).windowInsetsPadding(WindowInsets.safeDrawing).padding(horizontal = 24.dp, vertical = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            IconButton(onClick = onBack, modifier = Modifier.align(Alignment.Start)) {
+                Icon(painterResource(R.drawable.arrow_back), "Back", tint = Text1)
+            }
+            Spacer(Modifier.weight(1f))
+            Icon(painterResource(R.drawable.cloud_off_listentogether), null, Modifier.size(72.dp), tint = Accent)
+            Spacer(Modifier.height(16.dp))
+            Text(stringResource(R.string.suyu_no_internet), color = Text1, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.weight(1f))
+            Cta(stringResource(R.string.suyu_retry)) { failed = false; retry++ }
+            TextButton(onClick = { picked = emptyList(); done = true }) { Text(stringResource(R.string.suyu_skip), color = Accent) }
+        }
+        return
+    }
+
     Column(
         Modifier.fillMaxSize().background(Bg).windowInsetsPadding(WindowInsets.safeDrawing).padding(start = 24.dp, end = 24.dp, top = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -123,18 +157,18 @@ fun SuyuPersonalize(onBack: () -> Unit, onFinished: () -> Unit) {
                 }
                 Spacer(Modifier.height(24.dp))
             }
-            Text("You’re all set!", color = Text1, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.suyu_all_set), color = Text1, fontSize = 30.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(8.dp))
-            Text(if (picked.isEmpty()) "Start exploring music." else "Your picks are ready.", color = Muted)
+            Text(stringResource(if (picked.isEmpty()) R.string.suyu_start_exploring else R.string.suyu_picks_ready), color = Muted)
             Spacer(Modifier.weight(1f))
-            Cta("Start listening", onFinished)
+            Cta(stringResource(R.string.suyu_start_listening), onFinished)
         } else {
             Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) {
                 Icon(painterResource(R.drawable.arrow_back), "Back", tint = Text1)
             }
             OutlinedTextField(query, { query = it }, Modifier.weight(1f),
-                placeholder = { Text("Search artists") }, singleLine = true, shape = CircleShape,
+                placeholder = { Text(stringResource(R.string.suyu_search_artists)) }, singleLine = true, shape = CircleShape,
                 colors = OutlinedTextFieldDefaults.colors(focusedTextColor = Text1, unfocusedTextColor = Text1,
                     focusedBorderColor = Green, cursorColor = Green))
             }
@@ -150,7 +184,7 @@ fun SuyuPersonalize(onBack: () -> Unit, onFinished: () -> Unit) {
                     )
                 }
             }
-            Text("Pick your favourite artists",
+            Text(stringResource(R.string.suyu_pick_artists),
                 color = Muted, modifier = Modifier.fillMaxWidth())
             LazyVerticalGrid(GridCells.Fixed(3), Modifier.weight(1f).padding(vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -162,8 +196,8 @@ fun SuyuPersonalize(onBack: () -> Unit, onFinished: () -> Unit) {
                     }
                 }
             }
-            Cta(if (picked.isEmpty()) "Continue" else "Continue (${picked.size} selected)", ::save)
-            TextButton(onClick = { picked = emptyList(); done = true }) { Text("Skip", color = Accent) }
+            Cta(if (picked.isEmpty()) stringResource(R.string.suyu_continue) else stringResource(R.string.suyu_continue_selected, picked.size), ::save)
+            TextButton(onClick = { picked = emptyList(); done = true }) { Text(stringResource(R.string.suyu_skip), color = Accent) }
         }
     }
 }
@@ -172,7 +206,7 @@ fun SuyuPersonalize(onBack: () -> Unit, onFinished: () -> Unit) {
 private fun Face(artist: ArtistItem, size: androidx.compose.ui.unit.Dp, ring: Boolean) {
     AsyncImage(
         model = artist.thumbnail, contentDescription = artist.title, contentScale = ContentScale.Crop,
-        modifier = Modifier.size(size).clip(CircleShape).background(Color(0xFF2B2426))
+        modifier = Modifier.size(size).clip(CircleShape).background(SuyuColors.Card)
             .then(if (ring) Modifier.border(4.dp, Green, CircleShape) else Modifier)
     )
 }

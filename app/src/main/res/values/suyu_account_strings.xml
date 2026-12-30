@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="suyu_a_bad_email">Enter a valid email address.</string>
+    <string name="suyu_a_short_pw">Password needs at least 6 characters.</string>
+    <string name="suyu_a_pw_mismatch">Passwords do not match.</string>
+    <string name="suyu_a_sign_in_sub">Sign in to sync your music</string>
+    <string name="suyu_a_email">Email</string>
+    <string name="suyu_a_password">Password</string>
+    <string name="suyu_a_forgot_q">Forgot password?</string>
+    <string name="suyu_a_login">Login</string>
+    <string name="suyu_a_or">or</string>
+    <string name="suyu_a_create">Create account</string>
+    <string name="suyu_a_no_chooser">No Google account chooser on this phone.</string>
+    <string name="suyu_a_set_pw">Set password</string>
+    <string name="suyu_a_confirm_pw">Confirm password</string>
+    <string name="suyu_a_send_code">Send code</string>
+    <string name="suyu_a_code">Code</string>
+    <string name="suyu_a_verify">Verify</string>
+    <string name="suyu_a_code_again">Code sent again.</string>
+    <string name="suyu_a_resend">Resend code</string>
+    <string name="suyu_a_new_pw">New password</string>
+    <string name="suyu_a_save_login">Save and login</string>
+    <string name="suyu_a_uploading">Uploading photo...</string>
+    <string name="suyu_a_bad_photo">Could not read this photo.</string>
+    <string name="suyu_a_change_photo">Change photo</string>
+    <string name="suyu_a_your_name">Your name</string>
+    <string name="suyu_a_edit_name">Edit name</string>
+    <string name="suyu_a_liked">Liked songs</string>
+    <string name="suyu_a_playlists">Playlists</string>
+    <string name="suyu_a_sync_now">Sync now</string>
+    <string name="suyu_a_syncing">Syncing...</string>
+    <string name="suyu_a_auto_on">Automatic is on</string>
+    <string name="suyu_a_continue2">Continue</string>
+    <string name="suyu_a_logout">Logout</string>
+    <string name="suyu_a_name">Name</string>
+    <string name="suyu_a_save">Save</string>
+    <string name="suyu_a_cancel">Cancel</string>
+    <string name="suyu_a_wait">Please wait...</string>
+    <string name="suyu_a_forgot">Forgot password</string>
+    <string name="suyu_a_forgot_sub">We will email you a code</string>
+    <string name="suyu_a_new_sub">You will be logged in after this</string>
+    <string name="suyu_a_enter_code">Enter code</string>
+    <string name="suyu_a_sent_to">Sent to %1$s</string>
+</resources>

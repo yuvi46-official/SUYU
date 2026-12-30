@@ -5,6 +5,9 @@
 
 package com.music.vivi.ui.screens.account
 
+import com.music.vivi.ui.theme.SuyuColors
+import com.music.vivi.R
+import androidx.compose.ui.res.stringResource
 import android.accounts.AccountManager
 import android.app.Activity
 import android.content.Context
@@ -75,9 +78,9 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 
-private val Accent = Color(0xFFFF8590)
-private val Field = Color(0xFF1F1A1B)
-private val Muted = Color(0xFFB9B0B2)
+private val Accent = SuyuColors.Accent
+private val Field = SuyuColors.Field
+private val Muted = SuyuColors.Muted
 private val Colors = darkColorScheme(
     primary = Accent,
     onPrimary = Color(0xFF2A070B),
@@ -159,14 +162,14 @@ fun SuyuAccountScreen(
 
     fun validEmail(): Boolean {
         email = email.trim()
-        if (!email.contains("@")) error = "Enter a valid email address."
+        if (!email.contains("@")) error = context.getString(R.string.suyu_a_bad_email)
         return email.contains("@")
     }
 
     fun validNewPassword(): Boolean {
         error = when {
-            password.length < 6 -> "Password needs at least 6 characters."
-            password != confirm -> "Passwords do not match."
+            password.length < 6 -> context.getString(R.string.suyu_a_short_pw)
+            password != confirm -> context.getString(R.string.suyu_a_pw_mismatch)
             else -> null
         }
         return error == null
@@ -199,22 +202,22 @@ fun SuyuAccountScreen(
                 }
                 when (step) {
                     Step.LOGIN -> {
-                        Header("SUYU", "Sign in to sync your music")
-                        Input("Email", email, KeyboardType.Email) { email = it }
-                        Input("Password", password, KeyboardType.Password) { password = it }
+                        Header("SUYU", stringResource(R.string.suyu_a_sign_in_sub))
+                        Input(stringResource(R.string.suyu_a_email), email, KeyboardType.Email) { email = it }
+                        Input(stringResource(R.string.suyu_a_password), password, KeyboardType.Password) { password = it }
                         TextButton(onClick = { go(Step.FORGOT) }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
-                            Text("Forgot password?")
+                            Text(stringResource(R.string.suyu_a_forgot_q))
                         }
                         ErrorText(error)
-                        MainButton("Login", busy) {
+                        MainButton(stringResource(R.string.suyu_a_login), busy) {
                             if (validEmail()) run({ SuyuAuth.signIn(context, email, password) }, ::loggedIn)
                         }
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             androidx.compose.material3.HorizontalDivider(Modifier.weight(1f), color = Color(0xFF4A4244))
-                            Text("or", color = Muted, modifier = Modifier.padding(horizontal = 12.dp))
+                            Text(stringResource(R.string.suyu_a_or), color = Muted, modifier = Modifier.padding(horizontal = 12.dp))
                             androidx.compose.material3.HorizontalDivider(Modifier.weight(1f), color = Color(0xFF4A4244))
                         }
-                        SecondButton("Create account") {
+                        SecondButton(stringResource(R.string.suyu_a_create)) {
                             error = null
                             val intent = AccountManager.newChooseAccountIntent(
                                 null, null, arrayOf("com.google"), null, null, null, null
@@ -222,7 +225,7 @@ fun SuyuAccountScreen(
                             try {
                                 picker.launch(intent)
                             } catch (_: android.content.ActivityNotFoundException) {
-                                error = "No Google account chooser on this phone."
+                                error = context.getString(R.string.suyu_a_no_chooser)
                             }
                         }
                         TextButton(onClick = onDone, modifier = Modifier.align(Alignment.CenterHorizontally)) {
@@ -231,20 +234,20 @@ fun SuyuAccountScreen(
                     }
 
                     Step.CREATE -> {
-                        Header("Set password", email)
-                        Input("Password", password, KeyboardType.Password) { password = it }
-                        Input("Confirm password", confirm, KeyboardType.Password) { confirm = it }
+                        Header(stringResource(R.string.suyu_a_set_pw), email)
+                        Input(stringResource(R.string.suyu_a_password), password, KeyboardType.Password) { password = it }
+                        Input(stringResource(R.string.suyu_a_confirm_pw), confirm, KeyboardType.Password) { confirm = it }
                         ErrorText(error)
-                        MainButton("Create account", busy) {
+                        MainButton(stringResource(R.string.suyu_a_create), busy) {
                             if (validNewPassword()) run({ SuyuAuth.signUp(context, email, password) }, ::loggedIn)
                         }
                     }
 
                     Step.FORGOT -> {
-                        Header("Forgot password", "We will email you a code")
-                        Input("Email", email, KeyboardType.Email) { email = it }
+                        Header(stringResource(R.string.suyu_a_forgot), stringResource(R.string.suyu_a_forgot_sub))
+                        Input(stringResource(R.string.suyu_a_email), email, KeyboardType.Email) { email = it }
                         ErrorText(error)
-                        MainButton("Send code", busy) {
+                        MainButton(stringResource(R.string.suyu_a_send_code), busy) {
                             if (validEmail()) run({ SuyuAuth.sendCode(email) }) {
                                 code = ""
                                 go(Step.CODE)
@@ -253,24 +256,24 @@ fun SuyuAccountScreen(
                     }
 
                     Step.CODE -> {
-                        Header("Enter code", "Sent to $email")
-                        Input("Code", code, KeyboardType.Number) { value -> code = value.filter { it.isDigit() } }
+                        Header(stringResource(R.string.suyu_a_enter_code), stringResource(R.string.suyu_a_sent_to, email))
+                        Input(stringResource(R.string.suyu_a_code), code, KeyboardType.Number) { value -> code = value.filter { it.isDigit() } }
                         ErrorText(error)
-                        MainButton("Verify", busy) {
+                        MainButton(stringResource(R.string.suyu_a_verify), busy) {
                             run({ SuyuAuth.verifyCode(email, code) { session = it } }) { go(Step.NEW_PASSWORD) }
                         }
                         TextButton(
-                            onClick = { run({ SuyuAuth.sendCode(email) }) { error = "Code sent again." } },
+                            onClick = { run({ SuyuAuth.sendCode(email) }) { error = context.getString(R.string.suyu_a_code_again) } },
                             modifier = Modifier.align(Alignment.CenterHorizontally)
-                        ) { Text("Resend code") }
+                        ) { Text(stringResource(R.string.suyu_a_resend)) }
                     }
 
                     Step.NEW_PASSWORD -> {
-                        Header("New password", "You will be logged in after this")
-                        Input("New password", password, KeyboardType.Password) { password = it }
-                        Input("Confirm password", confirm, KeyboardType.Password) { confirm = it }
+                        Header(stringResource(R.string.suyu_a_new_pw), stringResource(R.string.suyu_a_new_sub))
+                        Input(stringResource(R.string.suyu_a_new_pw), password, KeyboardType.Password) { password = it }
+                        Input(stringResource(R.string.suyu_a_confirm_pw), confirm, KeyboardType.Password) { confirm = it }
                         ErrorText(error)
-                        MainButton("Save and login", busy) {
+                        MainButton(stringResource(R.string.suyu_a_save_login), busy) {
                             val verified = session
                             if (verified != null && validNewPassword()) {
                                 run({ SuyuAuth.resetPassword(context, email, verified, password) }, ::loggedIn)
@@ -314,9 +317,9 @@ private fun Profile(email: String, onContinue: (() -> Unit)?, onLogout: () -> Un
 
     val gallery = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) scope.launch {
-            status = "Uploading photo..."
+            status = context.getString(R.string.suyu_a_uploading)
             val jpeg = withContext(Dispatchers.IO) { runCatching { compress(context, uri) }.getOrNull() }
-            status = if (jpeg == null) "Could not read this photo." else SuyuAuth.uploadAvatar(context, jpeg)
+            status = if (jpeg == null) context.getString(R.string.suyu_a_bad_photo) else SuyuAuth.uploadAvatar(context, jpeg)
             loadPhoto()
         }
     }
@@ -337,7 +340,7 @@ private fun Profile(email: String, onContinue: (() -> Unit)?, onLogout: () -> Un
             if (image != null) {
                 Image(
                     bitmap = image.asImageBitmap(),
-                    contentDescription = "Change photo",
+                    contentDescription = stringResource(R.string.suyu_a_change_photo),
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize().clip(CircleShape)
                 )
@@ -347,14 +350,14 @@ private fun Profile(email: String, onContinue: (() -> Unit)?, onLogout: () -> Un
                 }
             }
         }
-        Text(name.ifBlank { "Your name" }, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+        Text(name.ifBlank { stringResource(R.string.suyu_a_your_name) }, fontSize = 24.sp, fontWeight = FontWeight.Bold)
         Text(email, fontSize = 13.sp, color = Muted)
     }
 
-    Item("Edit name", "\u203a") { draft = name }
-    Item("Liked songs", "$liked")
-    Item("Playlists", "$playlists")
-    Item("Sync now", if (syncing) "Syncing..." else "Automatic is on") {
+    Item(stringResource(R.string.suyu_a_edit_name), "\u203a") { draft = name }
+    Item(stringResource(R.string.suyu_a_liked), "$liked")
+    Item(stringResource(R.string.suyu_a_playlists), "$playlists")
+    Item(stringResource(R.string.suyu_a_sync_now), if (syncing) stringResource(R.string.suyu_a_syncing) else stringResource(R.string.suyu_a_auto_on)) {
         if (!syncing) {
             syncing = true
             scope.launch {
@@ -365,14 +368,14 @@ private fun Profile(email: String, onContinue: (() -> Unit)?, onLogout: () -> Un
         }
     }
     status?.let { Text(it, color = Muted, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) }
-    if (onContinue != null) MainButton("Continue", false, onContinue)
-    SecondButton("Logout", onLogout)
+    if (onContinue != null) MainButton(stringResource(R.string.suyu_a_continue2), false, onContinue)
+    SecondButton(stringResource(R.string.suyu_a_logout), onLogout)
 
     draft?.let { value ->
         AlertDialog(
             onDismissRequest = { draft = null },
-            title = { Text("Your name") },
-            text = { Input("Name", value, KeyboardType.Text) { draft = it.take(40) } },
+            title = { Text(stringResource(R.string.suyu_a_your_name)) },
+            text = { Input(stringResource(R.string.suyu_a_name), value, KeyboardType.Text) { draft = it.take(40) } },
             confirmButton = {
                 TextButton(onClick = {
                     draft = null
@@ -381,9 +384,9 @@ private fun Profile(email: String, onContinue: (() -> Unit)?, onLogout: () -> Un
                         if (result == null) name = value.trim()
                         status = result
                     }
-                }) { Text("Save") }
+                }) { Text(stringResource(R.string.suyu_a_save)) }
             },
-            dismissButton = { TextButton(onClick = { draft = null }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { draft = null }) { Text(stringResource(R.string.suyu_a_cancel)) } }
         )
     }
 }
@@ -444,7 +447,7 @@ private fun ErrorText(error: String?) {
 @Composable
 private fun MainButton(text: String, busy: Boolean, onClick: () -> Unit) {
     Button(onClick = onClick, enabled = !busy, modifier = Modifier.fillMaxWidth().height(52.dp)) {
-        Text(if (busy) "Please wait..." else text)
+        Text(if (busy) stringResource(R.string.suyu_a_wait) else text)
     }
 }
 

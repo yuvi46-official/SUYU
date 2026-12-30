@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="suyu_all_set">You’re all set!</string>
+    <string name="suyu_start_exploring">Start exploring music.</string>
+    <string name="suyu_picks_ready">Your picks are ready.</string>
+    <string name="suyu_start_listening">Start listening</string>
+    <string name="suyu_search_artists">Search artists</string>
+    <string name="suyu_pick_artists">Pick your favourite artists</string>
+    <string name="suyu_continue">Continue</string>
+    <string name="suyu_continue_selected">Continue (%1$d selected)</string>
+    <string name="suyu_skip">Skip</string>
+</resources>

@@ -661,8 +661,12 @@ class HomeViewModel @Inject constructor(
         val fromTimeStamp = System.currentTimeMillis() - 86400000L * 7 * 2
 
         coroutineScope {
+            // naye user ke liye onboarding me chune artists use hote hain
             val artistDeferreds = database.mostPlayedArtists(fromTimeStamp, limit = 15).first()
                 .filter { it.artist.isYouTubeArtist }
+                .ifEmpty {
+                    database.artistsBookmarkedByCreateDateAsc().first().filter { it.artist.isYouTubeArtist }
+                }
                 .shuffled().take(4)
                 .map { artist ->
                     async(Dispatchers.IO) {
