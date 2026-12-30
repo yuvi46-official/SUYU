@@ -199,20 +199,9 @@ fun SettingsDropdownMenu(
         }
         
         DropdownMenuIconItem(
-            title = stringResource(R.string.integrations),
-            icon = R.drawable.extension,
-            shape = listItemShape(1, 4, 16.dp),
-            containerColor = itemContainerColor,
-            onClick = {
-                onDismissRequest()
-                onNavigate("settings/integrations")
-            }
-        )
-
-        DropdownMenuIconItem(
             title = stringResource(R.string.settings),
             icon = R.drawable.settings,
-            shape = listItemShape(2, 4, 16.dp),
+            shape = listItemShape(1, 3, 16.dp),
             containerColor = itemContainerColor,
             onClick = {
                 onDismissRequest()
@@ -223,7 +212,7 @@ fun SettingsDropdownMenu(
         DropdownMenuIconItem(
             title = stringResource(R.string.share),
             icon = R.drawable.share,
-            shape = listItemShape(3, 4, 16.dp),
+            shape = listItemShape(2, 3, 16.dp),
             containerColor = itemContainerColor,
             onClick = {
                 onDismissRequest()

@@ -38,7 +38,6 @@ internal val settingsSearchItems: List<SettingSearchItem> = listOf(
     SettingSearchItem(R.string.yt_sync, R.string.account, "settings/account", R.drawable.google),
     SettingSearchItem(R.string.action_logout, R.string.account, "settings/account", R.drawable.google),
     SettingSearchItem(R.string.advanced_login, R.string.account, "settings/account", R.drawable.google),
-    SettingSearchItem(R.string.integrations, R.string.account, "settings/integrations", R.drawable.google),
     SettingSearchItem(R.string.discord_integration, R.string.integrations, "settings/integrations/discord", R.drawable.google, "discord rpc"),
     SettingSearchItem(R.string.enable_discord_rpc, R.string.discord_integration, "settings/integrations/discord", R.drawable.google),
     SettingSearchItem(R.string.discord_use_details, R.string.discord_integration, "settings/integrations/discord", R.drawable.google),

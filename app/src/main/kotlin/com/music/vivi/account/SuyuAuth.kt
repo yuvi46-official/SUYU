@@ -96,6 +96,22 @@ object SuyuAuth {
         }
     }
 
+    suspend fun removeAvatar(context: Context): String? = request {
+        val (token, userId) = session(context) ?: return@request "Please log out and sign in again."
+        val connection = avatarConnection("/storage/v1/object/avatars/$userId.jpg", token)
+        try {
+            connection.requestMethod = "DELETE"
+            if (connection.responseCode in 200..299 || connection.responseCode == 404) {
+                avatarFile(context)?.delete()
+                null
+            } else {
+                "Photo remove failed (${connection.responseCode})"
+            }
+        } finally {
+            connection.disconnect()
+        }
+    }
+
     /** Downloads the photo if it was set on this or another phone. */
     suspend fun fetchAvatar(context: Context) {
         request {

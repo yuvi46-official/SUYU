@@ -393,7 +393,7 @@ private fun Profile(email: String, onContinue: (() -> Unit)?, onLogout: () -> Un
 }
 
 /** Small JPEG, at most 512 px on the longer side. */
-private fun compress(context: Context, uri: Uri): ByteArray {
+internal fun compress(context: Context, uri: Uri): ByteArray {
     val source = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
         ImageDecoder.decodeBitmap(ImageDecoder.createSource(context.contentResolver, uri)) { decoder, info, _ ->
             decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE

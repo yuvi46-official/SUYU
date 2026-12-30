@@ -5,6 +5,8 @@
 
 package com.music.vivi.ui.screens.settings
 
+import androidx.compose.ui.graphics.asImageBitmap
+import kotlinx.coroutines.launch
 import androidx.compose.material3.Surface
 import com.music.vivi.ui.theme.SuyuColors
 import androidx.compose.ui.graphics.Color
@@ -249,38 +251,10 @@ fun AccountSettingsScreen(
                             }
                         ),
                         Material3SettingsItem(
-                            icon = painterResource(R.drawable.token),
-                            title = {
-                                Text(
-                                    when {
-                                        showToken -> stringResource(R.string.token_shown)
-                                        else -> stringResource(R.string.token_hidden)
-                                    }
-                                )
-                            },
-                            onClick = {
-                                if (!showToken) showToken = true
-                                else showTokenEditor = true
-                            }
-                        ),
-                        Material3SettingsItem(
                             icon = painterResource(R.drawable.logout),
                             title = { Text(stringResource(R.string.action_logout)) },
                             searchKey = R.string.action_logout,
                             onClick = { showLogoutDialog = true }
-                        )
-                    )
-                )
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                ExpressiveSettingGroup(
-                    items = listOf(
-                        Material3SettingsItem(
-                            icon = painterResource(R.drawable.integration),
-                            title = { Text(stringResource(R.string.integrations)) },
-                            searchKey = R.string.integrations,
-                            onClick = { navController.navigate("settings/integrations") }
                         )
                     )
                 )
@@ -336,23 +310,6 @@ fun AccountSettingsScreen(
 //                        )
 //                    )
 //                )
-            } else {
-                ExpressiveSettingGroup(
-                    items = listOf(
-                        Material3SettingsItem(
-                            icon = painterResource(R.drawable.token),
-                            title = { Text(stringResource(R.string.advanced_login)) },
-                            searchKey = R.string.advanced_login,
-                            onClick = { showTokenEditor = true }
-                        ),
-                        Material3SettingsItem(
-                            icon = painterResource(R.drawable.integration),
-                            title = { Text(stringResource(R.string.integrations)) },
-                            searchKey = R.string.integrations,
-                            onClick = { navController.navigate("settings/integrations") }
-                        )
-                    )
-                )
             }
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -590,9 +547,48 @@ fun buildSyncCategoryItem(
 @Composable
 private fun SuyuCard(onClick: () -> Unit) {
     val context = LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     val email = com.music.vivi.account.SuyuAuth.email(context)
-    val name = com.music.vivi.account.SuyuAuth.name(context)
-    val photo = com.music.vivi.account.SuyuAuth.avatarFile(context)?.takeIf { email != null && it.exists() }
+    var name by remember { mutableStateOf(com.music.vivi.account.SuyuAuth.name(context)) }
+    var photo by remember { mutableStateOf<android.graphics.Bitmap?>(null) }
+    var editing by remember { mutableStateOf(false) }
+    var draft by remember { mutableStateOf("") }
+    var status by remember { mutableStateOf<String?>(null) }
+    var busy by remember { mutableStateOf(false) }
+
+    fun loadPhoto() {
+        photo = com.music.vivi.account.SuyuAuth.avatarFile(context)?.takeIf { email != null && it.exists() }
+            ?.let { android.graphics.BitmapFactory.decodeFile(it.path) }
+    }
+    androidx.compose.runtime.LaunchedEffect(email) {
+        loadPhoto()
+        if (email != null) {
+            com.music.vivi.account.SuyuAuth.fetchAvatar(context)
+            loadPhoto()
+        }
+    }
+    fun change(action: suspend () -> String?) {
+        if (busy) return
+        busy = true
+        status = null
+        scope.launch {
+            status = action()
+            loadPhoto()
+            busy = false
+        }
+    }
+    val badPhoto = stringResource(R.string.suyu_a_bad_photo)
+    val gallery = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        if (uri != null) change {
+            val jpeg = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching { com.music.vivi.ui.screens.account.compress(context, uri) }.getOrNull()
+            }
+            if (jpeg == null) badPhoto else com.music.vivi.account.SuyuAuth.uploadAvatar(context, jpeg)
+        }
+    }
+
     Surface(
         onClick = onClick,
         shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
@@ -606,8 +602,10 @@ private fun SuyuCard(onClick: () -> Unit) {
                 modifier = Modifier.size(72.dp).clip(androidx.compose.foundation.shape.CircleShape)
                     .background(SuyuColors.Card)
             ) {
-                if (photo != null) {
-                    coil3.compose.AsyncImage(photo, null, Modifier.size(72.dp), contentScale = ContentScale.Crop)
+                val image = photo
+                if (image != null) {
+                    androidx.compose.foundation.Image(image.asImageBitmap(), null, Modifier.size(72.dp),
+                        contentScale = ContentScale.Crop)
                 } else {
                     Text((name.ifBlank { email ?: "S" }).take(1).uppercase(), color = SuyuColors.Text1,
                         style = MaterialTheme.typography.headlineMedium)
@@ -615,17 +613,63 @@ private fun SuyuCard(onClick: () -> Unit) {
             }
             Spacer(Modifier.width(16.dp))
             Column {
-                Text("SUYU Account", color = SuyuColors.Accent, style = MaterialTheme.typography.titleMedium,
-                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                 if (email != null) {
-                    Text(name.ifBlank { stringResource(R.string.suyu_a_your_name) }, color = SuyuColors.Text1)
+                    Text(name.ifBlank { stringResource(R.string.suyu_a_your_name) }, color = SuyuColors.Text1,
+                        style = MaterialTheme.typography.titleMedium)
                     Text(email, color = SuyuColors.Muted, style = MaterialTheme.typography.bodySmall)
+                    Row(
+                        Modifier.clickable { draft = name; status = null; editing = true }.padding(top = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(painterResource(R.drawable.edit), null, Modifier.size(16.dp), tint = SuyuColors.Accent)
+                        Spacer(Modifier.width(6.dp))
+                        Text(stringResource(R.string.suyu_p_edit), color = SuyuColors.Accent,
+                            style = MaterialTheme.typography.labelLarge)
+                    }
                 } else {
-                    Text(stringResource(R.string.suyu_s_sign_in), color = SuyuColors.Muted,
-                        style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.suyu_s_sign_in), color = SuyuColors.Text1)
                 }
             }
         }
+    }
+
+    if (editing) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { editing = false },
+            title = { Text(stringResource(R.string.suyu_p_edit)) },
+            text = {
+                Column {
+                    androidx.compose.material3.OutlinedTextField(draft, { draft = it.take(40) }, singleLine = true,
+                        label = { Text(stringResource(R.string.suyu_a_name)) })
+                    androidx.compose.material3.TextButton(enabled = !busy, onClick = {
+                        gallery.launch(androidx.activity.result.PickVisualMediaRequest(
+                            androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly))
+                    }) { Text(stringResource(R.string.suyu_p_upload)) }
+                    if (photo != null) {
+                        androidx.compose.material3.TextButton(enabled = !busy, onClick = {
+                            change { com.music.vivi.account.SuyuAuth.removeAvatar(context) }
+                        }) { Text(stringResource(R.string.suyu_p_remove)) }
+                    }
+                    if (busy) Text(stringResource(R.string.suyu_a_wait))
+                    status?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                }
+            },
+            confirmButton = {
+                androidx.compose.material3.TextButton(enabled = !busy, onClick = {
+                    change {
+                        val value = draft.trim()
+                        val result = com.music.vivi.account.SuyuAuth.setName(context, value)
+                        if (result == null) { name = value; editing = false }
+                        result
+                    }
+                }) { Text(stringResource(R.string.suyu_a_save)) }
+            },
+            dismissButton = {
+                androidx.compose.material3.TextButton(onClick = { editing = false }) {
+                    Text(stringResource(R.string.suyu_a_cancel))
+                }
+            }
+        )
     }
 }
 

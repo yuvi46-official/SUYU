@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="suyu_p_edit">Edit profile</string>
+    <string name="suyu_p_upload">Upload photo</string>
+    <string name="suyu_p_remove">Remove photo</string>
+</resources>
