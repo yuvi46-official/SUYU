@@ -8,7 +8,7 @@ package com.music.vivi.ui.player
 import com.music.vivi.constants.LyricsClickKey
 import com.music.vivi.constants.LyricsScrollKey
 import com.music.vivi.constants.LyricsTextPositionKey
-import com.music.vivi.constants.LyricsPosition
+import com.music.vivi.ui.screens.settings.LyricsPosition
 import com.music.vivi.utils.rememberPreference
 import com.music.vivi.utils.rememberEnumPreference
 import androidx.compose.ui.text.style.TextAlign
