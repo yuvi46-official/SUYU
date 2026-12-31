@@ -109,6 +109,7 @@ import com.music.vivi.constants.ThumbnailCornerRadiusKey
 import com.music.vivi.constants.UseAppleMiniPlayerKey
 import com.music.vivi.constants.UseNewMiniPlayerDesignKey
 import com.music.vivi.constants.UseNewPlayerDesignKey
+import com.music.vivi.constants.ScrollPlayerDesignKey
 import com.music.vivi.constants.HideOldPlayerVolumeSliderKey
 import com.music.vivi.constants.UseExpressiveAlbumDesignKey
 import com.music.vivi.constants.ExpressiveSongAlbumImageKey
@@ -198,8 +199,14 @@ fun AppearanceSettings(
         defaultValue = false
     )
     
-    val currentPlayerDesign = remember(useNewPlayerDesign) {
-        if (useNewPlayerDesign) PlayerDesignOption.NEW else PlayerDesignOption.CLASSIC
+    val (scrollPlayer, onScrollPlayerChange) = rememberPreference(ScrollPlayerDesignKey, defaultValue = false)
+
+    val currentPlayerDesign = remember(useNewPlayerDesign, scrollPlayer) {
+        when {
+            useNewPlayerDesign -> PlayerDesignOption.NEW
+            scrollPlayer -> PlayerDesignOption.SCROLL
+            else -> PlayerDesignOption.CLASSIC
+        }
     }
     var showPlayerDesignDialog by rememberSaveable { mutableStateOf(false) }
     
@@ -394,9 +401,15 @@ fun AppearanceSettings(
                 when (option) {
                     PlayerDesignOption.CLASSIC -> {
                         onUseNewPlayerDesignChange(false)
+                        onScrollPlayerChange(false)
                     }
                     PlayerDesignOption.NEW -> {
                         onUseNewPlayerDesignChange(true)
+                        onScrollPlayerChange(false)
+                    }
+                    PlayerDesignOption.SCROLL -> {
+                        onUseNewPlayerDesignChange(false)
+                        onScrollPlayerChange(true)
                     }
                 }
                 showPlayerDesignDialog = false
@@ -408,6 +421,7 @@ fun AppearanceSettings(
                 when (it) {
                     PlayerDesignOption.CLASSIC -> stringResource(R.string.classic_player)
                     PlayerDesignOption.NEW -> stringResource(R.string.new_player_design)
+                    PlayerDesignOption.SCROLL -> "Scroll player"
                 }
             }
         )
@@ -1117,6 +1131,7 @@ fun AppearanceSettings(
                             when (currentPlayerDesign) {
                                 PlayerDesignOption.CLASSIC -> stringResource(R.string.classic_player)
                                 PlayerDesignOption.NEW -> stringResource(R.string.new_player_design)
+                                PlayerDesignOption.SCROLL -> "Scroll player"
                             }
                         )
                     },
@@ -1999,7 +2014,8 @@ enum class PlayerTextAlignment {
 
 enum class PlayerDesignOption {
     CLASSIC,
-    NEW
+    NEW,
+    SCROLL
 }
 
 enum class MiniPlayerDesignOption {

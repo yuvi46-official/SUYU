@@ -248,6 +248,7 @@ import com.music.vivi.constants.ThumbnailCornerRadius
 import com.music.vivi.constants.ThumbnailCornerRadiusKey
 import com.music.vivi.constants.SwipeThumbnailKey
 import com.music.vivi.constants.UseNewPlayerDesignKey
+import com.music.vivi.constants.ScrollPlayerDesignKey
 import com.music.vivi.db.entities.LyricsEntity
 import com.music.vivi.extensions.SwipeGesture
 import com.music.vivi.extensions.togglePlayPause
@@ -364,6 +365,9 @@ fun BottomSheetPlayer(
         UseNewPlayerDesignKey,
         defaultValue = false
     )
+    val scrollPlayerPref by rememberPreference(ScrollPlayerDesignKey, false)
+    val scrollPlayer = scrollPlayerPref && !useNewPlayerDesign
+    var showFullLyrics by rememberSaveable { mutableStateOf(false) }
     val (hidePlayerThumbnail, onHidePlayerThumbnailChange) = rememberPreference(HidePlayerThumbnailKey, false)
     val cropAlbumArt by rememberPreference(CropAlbumArtKey, false)
     val swipeThumbnailPref by rememberPreference(SwipeThumbnailKey, true)
@@ -2758,6 +2762,12 @@ fun BottomSheetPlayer(
                                     }
                 }
 
+                if (scrollPlayer && LocalConfiguration.current.orientation != Configuration.ORIENTATION_LANDSCAPE) {
+                    // queue button ke barabar jagah, taaki ye button theek beech me aaye
+                    Spacer(Modifier.size(32.dp))
+                    Spacer(Modifier.weight(1f))
+                }
+
                                     // Center: Audio Device / Routing
                                     val isConnected = bluetoothDeviceName != null
                                     val tintColor = if (isConnected) textButtonColor else textButtonColor.copy(alpha = 0.5f)
@@ -3505,6 +3515,23 @@ fun BottomSheetPlayer(
                         Spacer(Modifier.height(30.dp))
                     }
                 } else {
+                    // Naya style: lyrics poori screen pe khulti hai
+                    LaunchedEffect(scrollPlayer, showInlineLyrics) {
+                        if (scrollPlayer && showInlineLyrics) {
+                            showFullLyrics = true
+                            showInlineLyrics = false
+                        }
+                    }
+                    ScrollPlayerContainer(
+                        enabled = scrollPlayer && LocalConfiguration.current.orientation != Configuration.ORIENTATION_LANDSCAPE,
+                        scrollEnabled = !showInlineQueue,
+                        sheetState = state,
+                        mediaMetadata = mediaMetadata,
+                        positionProvider = { sliderPosition ?: effectivePosition },
+                        durationProvider = { duration },
+                        navController = navController,
+                        onShowLyrics = { showFullLyrics = true },
+                    ) {
                     BoxWithConstraints(
                         modifier = Modifier
                             .fillMaxSize()
@@ -4168,6 +4195,7 @@ fun BottomSheetPlayer(
                             )
                         }
                     }
+                    }
                 }
             }
         }
@@ -4204,6 +4232,16 @@ fun BottomSheetPlayer(
             onToggleLyrics = {
                 showInlineLyrics = !showInlineLyrics
             },
+            )
+        }
+
+        val lyricsMetadata = mediaMetadata
+        if (scrollPlayer && showFullLyrics && state.isExpanded && lyricsMetadata != null) {
+            FullLyricsScreen(
+                mediaMetadata = lyricsMetadata,
+                positionProvider = { sliderPosition ?: effectivePosition },
+                durationProvider = { duration },
+                onDismiss = { showFullLyrics = false },
             )
         }
 
