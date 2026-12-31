@@ -266,6 +266,8 @@ fun SetupWizardScreen(
         contract = ActivityResultContracts.RequestPermission()
     ) { notificationsOn = it }
 
+    var startPermissions by rememberSaveable { mutableStateOf(false) }
+
     if (showPolicy) {
         AlertDialog(
             onDismissRequest = { showPolicy = false },
@@ -313,9 +315,7 @@ fun SetupWizardScreen(
                 TextButton(onClick = {
                     showTerms = false
                     askSuyuLogin = true
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !notificationsOn) {
-                        notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                    }
+                    startPermissions = true
                 }) { Text("Continue") }
             }
         )
@@ -395,14 +395,24 @@ fun SetupWizardScreen(
     }
 
     fun openAutostart() {
-        runCatching {
-            context.startActivity(
-                Intent().setClassName(
-                    "com.miui.securitycenter",
-                    "com.miui.permcenter.autostart.AutoStartManagementActivity"
-                )
-            )
-        }.onFailure { openAppSettings() }
+        listOf(
+            "com.miui.securitycenter" to "com.miui.permcenter.autostart.AutoStartManagementActivity",
+            "com.coloros.safecenter" to "com.coloros.safecenter.permission.startup.StartupAppListActivity",
+            "com.oppo.safe" to "com.oppo.safe.permission.startup.StartupAppListActivity",
+            "com.vivo.permissionmanager" to "com.vivo.permissionmanager.activity.BgStartUpManagerActivity",
+            "com.iqoo.secure" to "com.iqoo.secure.ui.phoneoptimize.BgStartUpManager",
+            "com.huawei.systemmanager" to "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity",
+        ).any { (pkg, cls) ->
+            runCatching { context.startActivity(Intent().setClassName(pkg, cls)) }.isSuccess
+        }
+    }
+
+    // battery wala dialog band hone ke baad autostart
+    val batteryLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) {
+        batteryAllowed = batteryIgnored()
+        openAutostart()
     }
 
     val allLauncher = rememberLauncherForActivityResult(
@@ -412,7 +422,31 @@ fun SetupWizardScreen(
             granted(Manifest.permission.POST_NOTIFICATIONS)
         bluetoothAllowed = bluetoothGranted()
         micAllowed = granted(Manifest.permission.RECORD_AUDIO)
-        if (!batteryIgnored()) askBattery()
+        if (batteryIgnored()) {
+            openAutostart()
+        } else {
+            runCatching {
+                batteryLauncher.launch(
+                    Intent(
+                        Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                        Uri.parse("package:${context.packageName}")
+                    )
+                )
+            }.onFailure { openAppSettings() }
+        }
+    }
+
+    // Terms ke baad: notification, bluetooth, mic, phir battery aur autostart
+    LaunchedEffect(startPermissions) {
+        if (!startPermissions) return@LaunchedEffect
+        startPermissions = false
+        allLauncher.launch(
+            buildList {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) add(Manifest.permission.POST_NOTIFICATIONS)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) add(Manifest.permission.BLUETOOTH_CONNECT)
+                add(Manifest.permission.RECORD_AUDIO)
+            }.toTypedArray()
+        )
     }
 
     DisposableEffect(lifecycleOwner) {

@@ -1,5 +1,9 @@
 package com.music.vivi.ui.player
 
+import com.music.vivi.constants.ShowLyricsTitleKey
+import com.music.vivi.ui.component.Lyrics
+import com.music.vivi.utils.rememberPreference
+import androidx.compose.runtime.mutableLongStateOf
 import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
@@ -519,7 +523,9 @@ fun FullLyricsScreen(
     val color = rememberArtworkColor(mediaMetadata.thumbnailUrl)
     val listState = rememberLazyListState()
     var dragPosition by remember { mutableStateOf<Float?>(null) }
-    val style by rememberEnumPreference(LyricsScreenStyleKey, LyricsScreenStyle.APPLE)
+    val style by rememberEnumPreference(LyricsScreenStyleKey, LyricsScreenStyle.M3E)
+
+    val showTitle by rememberPreference(ShowLyricsTitleKey, true)
 
     BackHandler(onBack = onDismiss)
 
@@ -544,6 +550,7 @@ fun FullLyricsScreen(
                 Icon(painterResource(R.drawable.expand_more), "Close", tint = Color.White)
             }
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                if (showTitle) {
                 Text(
                     mediaMetadata.title,
                     color = Color.White,
@@ -559,6 +566,7 @@ fun FullLyricsScreen(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
+                }
             }
             IconButton(onClick = {
                 menuState.show {
@@ -581,6 +589,11 @@ fun FullLyricsScreen(
 
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when {
+                style == LyricsScreenStyle.M3E -> Lyrics(
+                    sliderPositionProvider = { dragPosition?.toLong() },
+                    modifier = Modifier.padding(horizontal = 12.dp),
+                    showLyrics = true
+                )
                 lyrics.loading -> Column(
                     Modifier.padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -780,5 +793,32 @@ private fun ActiveLine(line: LyricsEntry, positionProvider: () -> Long) {
         fontWeight = FontWeight.ExtraBold,
         textAlign = TextAlign.Center,
         modifier = Modifier.fillMaxWidth()
+    )
+}
+
+/** Baaki players me bhi Apple / Spotlight style; M3E ya bina timing wali lyrics me purana view. */
+@Composable
+internal fun StyledOrDefaultLyrics(default: @Composable () -> Unit) {
+    val style by rememberEnumPreference(LyricsScreenStyleKey, LyricsScreenStyle.M3E)
+    if (style == LyricsScreenStyle.M3E) return default()
+    val playerConnection = LocalPlayerConnection.current ?: return
+    val lyrics = rememberPlayerLyrics()
+    if (!lyrics.synced || lyrics.lines.isEmpty()) return default()
+    val currentSong by playerConnection.currentSong.collectAsState(initial = null)
+    val offset = currentSong?.song?.lyricsOffset ?: 0
+    var position by remember { mutableLongStateOf(0L) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            position = playerConnection.player.currentPosition
+            kotlinx.coroutines.delay(50)
+        }
+    }
+    val current = rememberCurrentLine(lyrics) { position }
+    StyledLyrics(
+        style = style,
+        lines = lyrics.lines,
+        current = current,
+        positionProvider = { position + offset },
+        onLineClick = { line -> playerConnection.seekTo((line.time - offset).coerceAtLeast(0L)) }
     )
 }

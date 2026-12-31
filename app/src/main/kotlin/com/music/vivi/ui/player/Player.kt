@@ -4452,7 +4452,7 @@ fun InlineLyricsView(
                         textAlign = TextAlign.Center
                     )
                 ) {
-                    lyricsContent()
+                    StyledOrDefaultLyrics(lyricsContent)
                 }
             }
         }

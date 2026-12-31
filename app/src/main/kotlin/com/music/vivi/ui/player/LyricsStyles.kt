@@ -5,6 +5,13 @@
 
 package com.music.vivi.ui.player
 
+import com.music.vivi.constants.LyricsClickKey
+import com.music.vivi.constants.LyricsScrollKey
+import com.music.vivi.constants.LyricsTextPositionKey
+import com.music.vivi.constants.LyricsPosition
+import com.music.vivi.utils.rememberPreference
+import com.music.vivi.utils.rememberEnumPreference
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
@@ -39,9 +46,13 @@ fun StyledLyrics(
     positionProvider: () -> Long,
     onLineClick: (LyricsEntry) -> Unit,
 ) {
+    // "Lyrics tap" setting in styles par bhi lagti hai
+    val tapToSeek by rememberPreference(LyricsClickKey, true)
+    val onTap: (LyricsEntry) -> Unit = { if (tapToSeek) onLineClick(it) }
     when (style) {
-        LyricsScreenStyle.APPLE -> AppleLyrics(lines, current, positionProvider, onLineClick)
-        LyricsScreenStyle.SPOTLIGHT -> SpotlightLyrics(lines, current, positionProvider, onLineClick)
+        LyricsScreenStyle.M3E -> Unit
+        LyricsScreenStyle.APPLE -> AppleLyrics(lines, current, positionProvider, onTap)
+        LyricsScreenStyle.SPOTLIGHT -> SpotlightLyrics(lines, current, positionProvider, onTap)
     }
 }
 
@@ -54,10 +65,22 @@ private fun AppleLyrics(
     onLineClick: (LyricsEntry) -> Unit,
 ) {
     val state = rememberLazyListState()
+    val autoScroll by rememberPreference(LyricsScrollKey, true)
+    val position by rememberEnumPreference(LyricsTextPositionKey, LyricsPosition.LEFT)
+    val align = when (position) {
+        LyricsPosition.LEFT -> TextAlign.Start
+        LyricsPosition.CENTER -> TextAlign.Center
+        LyricsPosition.RIGHT -> TextAlign.End
+    }
+    val pivot = when (position) {
+        LyricsPosition.LEFT -> 0f
+        LyricsPosition.CENTER -> 0.5f
+        LyricsPosition.RIGHT -> 1f
+    }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val top = maxHeight * 0.18f
-        LaunchedEffect(current, lines) {
-            if (state.isScrollInProgress) return@LaunchedEffect
+        LaunchedEffect(current, lines, autoScroll) {
+            if (!autoScroll || state.isScrollInProgress) return@LaunchedEffect
             val target = current.coerceAtLeast(0)
             val item = state.layoutInfo.visibleItemsInfo.firstOrNull { it.index == target }
             // paas ki line smooth khiskao, door ki line par seedha jao
@@ -81,12 +104,13 @@ private fun AppleLyrics(
                     line = line,
                     active = active,
                     positionProvider = positionProvider,
+                    align = align,
                     modifier = Modifier
                         .fillMaxWidth()
                         .graphicsLayer {
                             scaleX = scale
                             scaleY = scale
-                            transformOrigin = TransformOrigin(0f, 0.5f)
+                            transformOrigin = TransformOrigin(pivot, 0.5f)
                         }
                         // blur Android 12+ pe dikhta hai
                         .blur(if (active || state.isScrollInProgress) 0.dp else distance.coerceAtMost(4).dp)
@@ -102,6 +126,7 @@ private fun AppleLine(
     line: LyricsEntry,
     active: Boolean,
     positionProvider: () -> Long,
+    align: TextAlign,
     modifier: Modifier,
 ) {
     val words = line.words
@@ -129,6 +154,7 @@ private fun AppleLine(
         fontSize = 30.sp,
         lineHeight = 38.sp,
         fontWeight = FontWeight.ExtraBold,
+        textAlign = align,
         modifier = modifier
     )
 }

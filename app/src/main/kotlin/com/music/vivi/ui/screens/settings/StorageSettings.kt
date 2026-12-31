@@ -96,7 +96,7 @@ fun StorageSettings(
     )
     val (maxSpotifyCanvasCacheSize, onMaxSpotifyCanvasCacheSizeChange) = rememberPreference(
         key = MaxSpotifyCanvasCacheSizeKey,
-        defaultValue = 512
+        defaultValue = 1024
     )
     val (maxMotionArtworkCacheSize, onMaxMotionArtworkCacheSizeChange) = rememberPreference(
         key = MaxMotionArtworkCacheSizeKey,

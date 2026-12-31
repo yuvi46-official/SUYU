@@ -5,6 +5,7 @@
 
 package com.music.vivi.ui.screens.settings
 
+import com.music.vivi.constants.ShowLyricsTitleKey
 import android.app.Activity
 import android.content.Intent
 import android.os.Build
@@ -213,11 +214,13 @@ fun AppearanceSettings(
     var showPlayerDesignDialog by rememberSaveable { mutableStateOf(false) }
     val (lyricsScreenStyle, onLyricsScreenStyleChange) = rememberEnumPreference(
         LyricsScreenStyleKey,
-        defaultValue = LyricsScreenStyle.APPLE
+        defaultValue = LyricsScreenStyle.M3E
     )
+    val (showLyricsTitle, onShowLyricsTitleChange) = rememberPreference(ShowLyricsTitleKey, defaultValue = true)
     var showLyricsScreenStyleDialog by rememberSaveable { mutableStateOf(false) }
     val lyricsScreenStyleName: (LyricsScreenStyle) -> String = {
         when (it) {
+            LyricsScreenStyle.M3E -> "M3E"
             LyricsScreenStyle.APPLE -> "Apple Music"
             LyricsScreenStyle.SPOTLIGHT -> "Spotlight"
         }
@@ -329,7 +332,7 @@ fun AppearanceSettings(
     )
     val (gridItemSize, onGridItemSizeChange) = rememberEnumPreference(
         GridItemsSizeKey,
-        defaultValue = GridItemSize.SMALL
+        defaultValue = GridItemSize.BIG
     )
 
     val (slimNav, onSlimNavChange) = rememberPreference(
@@ -1164,14 +1167,6 @@ fun AppearanceSettings(
                     },
                     onClick = { showPlayerDesignDialog = true }
                 ),
-                if (scrollPlayer && !useNewPlayerDesign) {
-                    Material3SettingsItem(
-                        icon = painterResource(R.drawable.palette),
-                        title = { Text("Lyrics style") },
-                        description = { Text(lyricsScreenStyleName(lyricsScreenStyle)) },
-                        onClick = { showLyricsScreenStyleDialog = true }
-                    )
-                } else null,
                 Material3SettingsItem(
                     icon = painterResource(R.drawable.gradient),
                     title = { Text(stringResource(R.string.player_background_style)) },
@@ -1618,6 +1613,21 @@ fun AppearanceSettings(
         ExpressiveSettingGroup(
             title = stringResource(R.string.lyrics),
             items = listOfNotNull(
+                Material3SettingsItem(
+                    icon = painterResource(R.drawable.palette),
+                    title = { Text("Lyrics style") },
+                    description = { Text(lyricsScreenStyleName(lyricsScreenStyle)) },
+                    onClick = { showLyricsScreenStyleDialog = true }
+                ),
+                Material3SettingsItem(
+                    icon = painterResource(R.drawable.lyrics),
+                    title = { Text("Lyrics par song title") },
+                    description = { Text("Scroll player ki lyrics screen ke upar title aur artist") },
+                    trailingContent = {
+                        androidx.compose.material3.Switch(checked = showLyricsTitle, onCheckedChange = onShowLyricsTitleChange)
+                    },
+                    onClick = { onShowLyricsTitleChange(!showLyricsTitle) }
+                ),
                 Material3SettingsItem(
                     icon = painterResource(R.drawable.lyrics),
                     title = { Text(stringResource(R.string.lyrics_text_position)) },

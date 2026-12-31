@@ -92,7 +92,10 @@ val SwipeToRemoveSongKey = booleanPreferencesKey("SwipeToRemoveSong")
 val ScrollPlayerDesignKey = booleanPreferencesKey("scrollPlayerDesign")
 val LyricsScreenStyleKey = stringPreferencesKey("lyricsScreenStyle")
 
+val ShowLyricsTitleKey = booleanPreferencesKey("showLyricsTitle")
+
 enum class LyricsScreenStyle {
+    M3E,
     APPLE,
     SPOTLIGHT
 }
