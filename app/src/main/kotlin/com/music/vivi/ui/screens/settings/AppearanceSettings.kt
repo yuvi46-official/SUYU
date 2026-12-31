@@ -1621,8 +1621,8 @@ fun AppearanceSettings(
                 ),
                 Material3SettingsItem(
                     icon = painterResource(R.drawable.lyrics),
-                    title = { Text("Lyrics par song title") },
-                    description = { Text("Scroll player ki lyrics screen ke upar title aur artist") },
+                    title = { Text("Song title on lyrics") },
+                    description = { Text("Show title and artist above the lyrics in scroll player") },
                     trailingContent = {
                         androidx.compose.material3.Switch(checked = showLyricsTitle, onCheckedChange = onShowLyricsTitleChange)
                     },

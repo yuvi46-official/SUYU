@@ -1303,7 +1303,7 @@
     <string name="setup_feature_offline_title">Offline downloads</string>
     <string name="setup_feature_offline_desc">Cache and download your favourite songs for listening anytime.</string>
     <string name="relaunch_setup_wizard">Setup wizard</string>
-    <string name="relaunch_setup_wizard_desc">Revisit permissions, terms and feature overview</string>
+    <string name="relaunch_setup_wizard_desc">Revisit permissions, terms and feature</string>
 
     <!-- Repair Mode -->
     <string name="repair">Repair</string>

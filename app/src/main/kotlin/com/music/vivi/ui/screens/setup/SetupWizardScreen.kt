@@ -228,6 +228,7 @@ fun SetupWizardScreen(
     }
 
     var currentStep by rememberSaveable { mutableIntStateOf(0) }
+    LaunchedEffect(Unit) { preloadArtists() }
     var showLanguage by rememberSaveable { mutableStateOf(false) }
     val (language, onLanguageChange) = rememberPreference(key = AppLanguageKey, defaultValue = SYSTEM_DEFAULT)
     var selectedLanguage by rememberSaveable { mutableStateOf(language) }

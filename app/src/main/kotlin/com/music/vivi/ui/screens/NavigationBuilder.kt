@@ -500,6 +500,10 @@ fun NavGraphBuilder.navigationBuilder(
         DiscordLoginScreen(navController)
     }
 
+    composable("settings/about/community") {
+        com.music.vivi.ui.screens.settings.CommunityScreen(navController)
+    }
+
     composable("settings/about/license") {
         com.music.vivi.ui.screens.settings.LicenseScreen(navController)
     }

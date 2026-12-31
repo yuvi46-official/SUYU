@@ -56,6 +56,26 @@ private suspend fun findArtists(query: String) =
     YouTube.search(query, YouTube.SearchFilter.FILTER_ARTIST)
         .getOrNull()?.items?.filterIsInstance<ArtistItem>()
 
+private val artistScope = kotlinx.coroutines.CoroutineScope(
+    kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO)
+private val artistCache =
+    java.util.concurrent.ConcurrentHashMap<String, kotlinx.coroutines.Deferred<List<ArtistItem>?>>()
+
+private fun cachedArtists(query: String) = artistCache.getOrPut(query) {
+    artistScope.async { findArtists(query) }
+}
+
+private suspend fun loadArtists(query: String): List<ArtistItem>? {
+    val job = cachedArtists(query)
+    val result = job.await()
+    if (result == null) artistCache.remove(query, job)
+    return result
+}
+
+internal fun preloadArtists() {
+    PopularArtists.forEach { cachedArtists(it) }
+}
+
 @Composable
 fun SuyuPersonalize(onBack: () -> Unit, onFinished: () -> Unit) {
     val database = LocalDatabase.current
@@ -82,19 +102,25 @@ fun SuyuPersonalize(onBack: () -> Unit, onFinished: () -> Unit) {
         val found = mutableListOf<ArtistItem>()
         fun show() { artists = (picked + found).distinctBy { it.id } }
         var error = false
-        languages.forEach {
-            val result = findArtists("$it singers")
-            if (result == null) error = true
-            found += result.orEmpty()
-            show()
+        coroutineScope {
+            languages.forEach {
+                launch {
+                    val result = loadArtists("$it singers")
+                    if (result == null) error = true
+                    found += result.orEmpty()
+                    show()
+                }
+            }
+            PopularArtists.forEach {
+                launch {
+                    val result = loadArtists(it)
+                    if (result == null) error = true
+                    result?.firstOrNull()?.let { artist -> found += artist }
+                    show()
+                }
+            }
         }
-        PopularArtists.chunked(6).forEach { group ->
-            val results = coroutineScope { group.map { async { findArtists(it) } }.awaitAll() }
-            if (results.any { it == null }) error = true
-            found += results.mapNotNull { it?.firstOrNull() }
-            show()
-            failed = error && artists.isEmpty()
-        }
+        failed = error && artists.isEmpty()
     }
 
     fun toggle(artist: ArtistItem) {
@@ -163,8 +189,12 @@ fun SuyuPersonalize(onBack: () -> Unit, onFinished: () -> Unit) {
             Text(stringResource(R.string.suyu_all_set), color = Text1, fontSize = 30.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(8.dp))
             Text(stringResource(if (picked.isEmpty()) R.string.suyu_start_exploring else R.string.suyu_picks_ready), color = Muted)
+            Spacer(Modifier.height(32.dp))
+            Button(onFinished, Modifier.width(220.dp).height(56.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = OnAccent)) {
+                Text(stringResource(R.string.suyu_start_listening), fontWeight = FontWeight.SemiBold)
+            }
             Spacer(Modifier.weight(1f))
-            Cta(stringResource(R.string.suyu_start_listening), onFinished)
         } else {
             OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(),
                 placeholder = { Text(stringResource(R.string.suyu_search_artists)) }, singleLine = true, shape = CircleShape,

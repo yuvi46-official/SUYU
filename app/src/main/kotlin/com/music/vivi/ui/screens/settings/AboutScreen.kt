@@ -115,7 +115,6 @@ fun AboutScreen(
             .padding(horizontal = 16.dp),
     ) {
         // Header
-        Spacer(modifier = Modifier.height(16.dp))
         Text(
             text = stringResource(R.string.about),
             style = MaterialTheme.typography.headlineLarge,
@@ -149,7 +148,7 @@ fun AboutScreen(
                 },
                 supportingContent = {
                     Text(
-                        text = "v${BuildConfig.VERSION_NAME} • ${stringResource(if (BuildConfig.IS_NIGHTLY) R.string.build_nightly else R.string.build_stable)}",
+                        text = "v${BuildConfig.VERSION_NAME} • ${stringResource(R.string.developer_name)}",
                         color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Bold
@@ -174,89 +173,14 @@ fun AboutScreen(
         
         Spacer(modifier = Modifier.height(10.dp))
 
-        // Developer Section
-        ExpressiveSettingGroup(
-            items = listOf(
-                Material3SettingsItem(
-                    title = {
-                        Text(
-                            text = stringResource(R.string.developer_name),
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    },
-                    description = {
-                        Surface(
-                            modifier = Modifier.padding(top = 4.dp),
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.secondaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(16.dp)
-                                        .clip(cookieShape)
-                                        .background(MaterialTheme.colorScheme.secondary),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        painter = painterResource(R.drawable.check),
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onSecondary,
-                                        modifier = Modifier.size(10.dp)
-                                    )
-                                }
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text(
-                                    text = stringResource(R.string.app_developer),
-                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-                                    color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                )
-                            }
-                        }
-                    },
-                    leadingContent = {
-                        Image(
-                            painter = painterResource(R.drawable.dev),
-                            contentDescription = null,
-                            modifier = Modifier
-                                .size(24.dp)
-                                .clip(cookieShape),
-                            contentScale = ContentScale.Crop
-                        )
-                    },
-                    onClick = { uriHandler.safeOpenUri(context, "https://github.com/yuvi46-official") },
-                    isExternalLink = true
-                )
-            )
-        )
-//        Spacer(modifier = Modifier.height(10.dp))
-//
-//        // Collaborator Section
-//        Material3SettingsGroup(
-//            title = stringResource(R.string.collaborator_section),
-//            items = listOf(
-//                Material3SettingsItem(
-//                    icon = painterResource(R.drawable.collab),
-//                    title = { Text(stringResource(R.string.collaborator_tboyke)) },
-//                    description = { Text(stringResource(R.string.collaborator_role)) },
-//                    tintIcon = false,
-//                    iconShape = cloverShape,
-//                    onClick = { uriHandler.safeOpenUri(context, "https://github.com/T-Boyke") }
-//                )
-//            )
-//        )
-
-
-        Spacer(modifier = Modifier.height(10.dp))
-
         // App Information Section
         ExpressiveSettingGroup(
             items = listOf(
+                Material3SettingsItem(
+                    icon = painterResource(R.drawable.group),
+                    title = { Text(stringResource(R.string.setup_community_title)) },
+                    onClick = { navController.navigate("settings/about/community") }
+                ),
                 Material3SettingsItem(
                     icon = painterResource(R.drawable.deployed_app_update),
                     title = { Text(stringResource(R.string.installed_date_title)) },
@@ -273,7 +197,6 @@ fun AboutScreen(
                     icon = painterResource(R.drawable.replay),
                     title = { Text(stringResource(R.string.relaunch_setup_wizard)) },
                     searchKey = R.string.relaunch_setup_wizard,
-                    description = { Text(stringResource(R.string.relaunch_setup_wizard_desc)) },
                     onClick = {
                         onSetupCompletedChange(false)
                     }
@@ -314,6 +237,57 @@ fun AboutScreen(
     )
 }
 
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun CommunityScreen(navController: NavController) {
+    val uriHandler = LocalUriHandler.current
+    val context = LocalContext.current
+    Column(
+        Modifier
+            .verticalScroll(rememberScrollState())
+            .windowInsetsPadding(LocalPlayerAwareWindowInsets.current)
+            .padding(horizontal = 16.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.setup_community_title),
+            style = MaterialTheme.typography.headlineLarge,
+            color = MaterialTheme.colorScheme.onBackground,
+            modifier = Modifier.padding(start = 8.dp)
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+        ExpressiveSettingGroup(
+            items = listOf(
+                Material3SettingsItem(
+                    icon = painterResource(R.drawable.person),
+                    title = { Text(stringResource(R.string.developer_name)) },
+                    description = { Text(stringResource(R.string.app_developer)) },
+                    isExternalLink = true,
+                    onClick = { uriHandler.safeOpenUri(context, "https://github.com/yuvi46-official") }
+                ),
+                Material3SettingsItem(
+                    icon = painterResource(R.drawable.github),
+                    title = { Text("GitHub") },
+                    description = { Text("yuvi46-official/SUYU") },
+                    isExternalLink = true,
+                    onClick = { uriHandler.safeOpenUri(context, "https://github.com/yuvi46-official/SUYU") }
+                ),
+            )
+        )
+    }
+
+    TopAppBar(
+        title = { },
+        navigationIcon = {
+            IconButton(
+                onClick = { navController.navigateUp() },
+                onLongClick = navController::backToMain,
+            ) {
+                Icon(painterResource(R.drawable.arrow_back), contentDescription = null)
+            }
+        }
+    )
+}
 
 @Composable
 private fun SupportDialog(
