@@ -2,7 +2,13 @@ package com.music.vivi.ui.player
 
 import android.content.Intent
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
@@ -25,6 +31,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
@@ -33,6 +40,10 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -60,8 +71,10 @@ import com.music.vivi.lyrics.LyricsUtils
 import com.music.vivi.models.MediaMetadata
 import com.music.vivi.playback.queues.YouTubeQueue
 import com.music.vivi.ui.component.BottomSheetState
+import com.music.vivi.ui.component.LocalBottomSheetPageState
 import com.music.vivi.ui.component.LocalMenuState
 import com.music.vivi.ui.menu.LyricsMenu
+import com.music.vivi.ui.utils.ShowOffsetDialog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -97,7 +110,8 @@ private fun rememberArtworkColor(url: String?): Color {
         // White text padha ja sake isliye thoda dark
         if (rgb != null) color = lerp(Color(rgb), Color.Black, 0.25f)
     }
-    return color
+    val smooth by animateColorAsState(color, tween(800), label = "artworkColor")
+    return smooth
 }
 
 private data class PlayerLyrics(
@@ -478,6 +492,8 @@ fun FullLyricsScreen(
     val playerConnection = LocalPlayerConnection.current ?: return
     val context = LocalContext.current
     val menuState = LocalMenuState.current
+    val bottomSheetPageState = LocalBottomSheetPageState.current
+    val view = LocalView.current
     val isPlaying by playerConnection.isEffectivelyPlaying.collectAsState()
     val currentLyrics by playerConnection.currentLyrics.collectAsState(initial = null)
     val currentSong by playerConnection.currentSong.collectAsState(initial = null)
@@ -489,13 +505,14 @@ fun FullLyricsScreen(
 
     BackHandler(onBack = onDismiss)
 
-    LaunchedEffect(mediaMetadata.id) { listState.scrollToItem(0) }
-    LaunchedEffect(current) {
-        if (current >= 0 && !listState.isScrollInProgress) {
-            listState.animateScrollToItem((current - 2).coerceAtLeast(0))
-        }
+    // Lyrics khuli ho to screen band na ho
+    DisposableEffect(view) {
+        val previous = view.keepScreenOn
+        view.keepScreenOn = true
+        onDispose { view.keepScreenOn = previous }
     }
 
+    LaunchedEffect(mediaMetadata.id) { listState.scrollToItem(0) }
     Column(
         Modifier
             .fillMaxSize()
@@ -532,6 +549,11 @@ fun FullLyricsScreen(
                         songProvider = { currentSong?.song },
                         mediaMetadataProvider = { mediaMetadata },
                         onDismiss = menuState::dismiss,
+                        onShowOffsetDialog = {
+                            bottomSheetPageState.show {
+                                ShowOffsetDialog(songProvider = { currentSong?.song })
+                            }
+                        },
                     )
                 }
             }) {
@@ -560,25 +582,31 @@ fun FullLyricsScreen(
                     textAlign = TextAlign.Center,
                     modifier = Modifier.align(Alignment.Center)
                 )
+                lyrics.synced -> SpotlightLyrics(
+                    lines = lyrics.lines,
+                    current = current,
+                    positionProvider = {
+                        positionProvider() + (currentSong?.song?.lyricsOffset ?: 0)
+                    },
+                    onLineClick = { line ->
+                        val offset = currentSong?.song?.lyricsOffset ?: 0
+                        playerConnection.seekTo((line.time - offset).coerceAtLeast(0L))
+                    }
+                )
                 else -> LazyColumn(
                     state = listState,
                     contentPadding = PaddingValues(16.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                     modifier = Modifier.fillMaxSize()
                 ) {
-                    itemsIndexed(lyrics.lines) { i, line ->
+                    itemsIndexed(lyrics.lines) { _, line ->
                         Text(
                             text = line.text,
-                            color = if (i == current || !lyrics.synced) Color.White else Color.White.copy(alpha = 0.55f),
+                            color = Color.White,
                             fontSize = 20.sp,
                             lineHeight = 26.sp,
                             fontWeight = FontWeight.Bold,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable(enabled = lyrics.synced) {
-                                    val offset = currentSong?.song?.lyricsOffset ?: 0
-                                    playerConnection.seekTo((line.time - offset).coerceAtLeast(0L))
-                                }
+                            modifier = Modifier.fillMaxWidth()
                         )
                     }
                 }
@@ -638,4 +666,99 @@ fun FullLyricsScreen(
             }
         }
     }
+}
+
+/** Ek badi line beech me, aage-peeche ki lines dhundhli. */
+@Composable
+private fun SpotlightLyrics(
+    lines: List<LyricsEntry>,
+    current: Int,
+    positionProvider: () -> Long,
+    onLineClick: (LyricsEntry) -> Unit,
+) {
+    AnimatedContent(
+        targetState = current,
+        transitionSpec = {
+            val direction = if (targetState > initialState) 1 else -1
+            (slideInVertically(tween(350)) { direction * it / 4 } + fadeIn(tween(350))) togetherWith
+                (slideOutVertically(tween(350)) { -direction * it / 4 } + fadeOut(tween(200)))
+        },
+        label = "spotlightLyrics",
+        modifier = Modifier.fillMaxSize()
+    ) { index ->
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(32.dp, Alignment.CenterVertically),
+            modifier = Modifier.fillMaxSize().padding(horizontal = 24.dp)
+        ) {
+            SideLine(lines.getOrNull(index - 1), onLineClick)
+            val line = lines.getOrNull(index)
+            if (line == null) {
+                Text("\u266A", color = Color.White, fontSize = 48.sp)
+            } else {
+                ActiveLine(line, positionProvider)
+            }
+            SideLine(lines.getOrNull(index + 1), onLineClick)
+        }
+    }
+}
+
+@Composable
+private fun SideLine(line: LyricsEntry?, onClick: (LyricsEntry) -> Unit) {
+    if (line == null) {
+        Spacer(Modifier.height(24.dp))
+        return
+    }
+    // blur Android 12+ pe dikhta hai, purane phone pe sirf halki line
+    Text(
+        text = line.text,
+        color = Color.White.copy(alpha = 0.4f),
+        fontSize = 18.sp,
+        lineHeight = 24.sp,
+        fontWeight = FontWeight.SemiBold,
+        textAlign = TextAlign.Center,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onClick(line) }
+            .blur(1.5.dp)
+    )
+}
+
+@Composable
+private fun ActiveLine(line: LyricsEntry, positionProvider: () -> Long) {
+    val words = line.words
+    // sirf tab recompose ho jab naya word shuru ho
+    val position by rememberUpdatedState(positionProvider)
+    val sung by remember(line) {
+        derivedStateOf {
+            words?.count { (it.startTime * 1000).toLong() <= position() } ?: 0
+        }
+    }
+    val text = buildAnnotatedString {
+        if (words.isNullOrEmpty()) {
+            append(line.text)
+        } else {
+            words.forEachIndexed { i, word ->
+                val alpha = if (i < sung) 1f else 0.35f
+                withStyle(SpanStyle(color = Color.White.copy(alpha = alpha))) { append(word.text) }
+                if (i < words.lastIndex) append(" ")
+            }
+        }
+    }
+    val size = when {
+        line.text.length > 70 -> 28.sp
+        line.text.length > 40 -> 34.sp
+        else -> 40.sp
+    }
+    Text(
+        text = text,
+        color = Color.White,
+        fontSize = size,
+        lineHeight = size * 1.25f,
+        fontWeight = FontWeight.ExtraBold,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.fillMaxWidth()
+    )
 }
