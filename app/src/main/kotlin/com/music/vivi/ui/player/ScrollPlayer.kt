@@ -63,6 +63,9 @@ import com.music.innertube.pages.ArtistPage
 import com.music.vivi.LocalDatabase
 import com.music.vivi.LocalPlayerConnection
 import com.music.vivi.R
+import com.music.vivi.constants.LyricsScreenStyle
+import com.music.vivi.constants.LyricsScreenStyleKey
+import com.music.vivi.utils.rememberEnumPreference
 import com.music.vivi.db.entities.ArtistEntity
 import com.music.vivi.db.entities.LyricsEntity
 import com.music.vivi.lyrics.HindiRomanizer
@@ -502,6 +505,7 @@ fun FullLyricsScreen(
     val color = rememberArtworkColor(mediaMetadata.thumbnailUrl)
     val listState = rememberLazyListState()
     var dragPosition by remember { mutableStateOf<Float?>(null) }
+    val style by rememberEnumPreference(LyricsScreenStyleKey, LyricsScreenStyle.SPOTLIGHT)
 
     BackHandler(onBack = onDismiss)
 
@@ -513,10 +517,11 @@ fun FullLyricsScreen(
     }
 
     LaunchedEffect(mediaMetadata.id) { listState.scrollToItem(0) }
+    Box(Modifier.fillMaxSize().background(color)) {
+    if (style == LyricsScreenStyle.CINEMA) CinemaBackdrop(mediaMetadata.thumbnailUrl)
     Column(
         Modifier
             .fillMaxSize()
-            .background(color)
             // neeche wale player tak touch na jaye
             .pointerInput(Unit) { detectVerticalDragGestures { change, _ -> change.consume() } }
             .systemBarsPadding()
@@ -582,7 +587,10 @@ fun FullLyricsScreen(
                     textAlign = TextAlign.Center,
                     modifier = Modifier.align(Alignment.Center)
                 )
-                lyrics.synced -> SpotlightLyrics(
+                lyrics.synced -> StyledLyrics(
+                    style = style,
+                    isPlaying = isPlaying,
+                    artworkUrl = mediaMetadata.thumbnailUrl,
                     lines = lyrics.lines,
                     current = current,
                     positionProvider = {
@@ -666,11 +674,12 @@ fun FullLyricsScreen(
             }
         }
     }
+    }
 }
 
 /** Ek badi line beech me, aage-peeche ki lines dhundhli. */
 @Composable
-private fun SpotlightLyrics(
+internal fun SpotlightLyrics(
     lines: List<LyricsEntry>,
     current: Int,
     positionProvider: () -> Long,

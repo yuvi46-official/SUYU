@@ -110,6 +110,8 @@ import com.music.vivi.constants.UseAppleMiniPlayerKey
 import com.music.vivi.constants.UseNewMiniPlayerDesignKey
 import com.music.vivi.constants.UseNewPlayerDesignKey
 import com.music.vivi.constants.ScrollPlayerDesignKey
+import com.music.vivi.constants.LyricsScreenStyle
+import com.music.vivi.constants.LyricsScreenStyleKey
 import com.music.vivi.constants.HideOldPlayerVolumeSliderKey
 import com.music.vivi.constants.UseExpressiveAlbumDesignKey
 import com.music.vivi.constants.ExpressiveSongAlbumImageKey
@@ -209,6 +211,22 @@ fun AppearanceSettings(
         }
     }
     var showPlayerDesignDialog by rememberSaveable { mutableStateOf(false) }
+    val (lyricsScreenStyle, onLyricsScreenStyleChange) = rememberEnumPreference(
+        LyricsScreenStyleKey,
+        defaultValue = LyricsScreenStyle.SPOTLIGHT
+    )
+    var showLyricsScreenStyleDialog by rememberSaveable { mutableStateOf(false) }
+    val lyricsScreenStyleName: (LyricsScreenStyle) -> String = {
+        when (it) {
+            LyricsScreenStyle.SPOTLIGHT -> "Spotlight"
+            LyricsScreenStyle.KARAOKE -> "Karaoke"
+            LyricsScreenStyle.BUBBLES -> "Chat bubbles"
+            LyricsScreenStyle.WHEEL -> "3D Wheel"
+            LyricsScreenStyle.POSTER -> "Poster"
+            LyricsScreenStyle.VINYL -> "Vinyl"
+            LyricsScreenStyle.CINEMA -> "Cinema"
+        }
+    }
     
     val (useExpressiveAlbumDesign, onUseExpressiveAlbumDesignChange) = rememberPreference(
         UseExpressiveAlbumDesignKey,
@@ -392,6 +410,20 @@ fun AppearanceSettings(
 
     var showSliderOptionDialog by rememberSaveable {
         mutableStateOf(false)
+    }
+
+    if (showLyricsScreenStyleDialog) {
+        EnumDialog(
+            onDismiss = { showLyricsScreenStyleDialog = false },
+            onSelect = {
+                onLyricsScreenStyleChange(it)
+                showLyricsScreenStyleDialog = false
+            },
+            title = "Lyrics style",
+            current = lyricsScreenStyle,
+            values = LyricsScreenStyle.entries,
+            valueText = { lyricsScreenStyleName(it) }
+        )
     }
 
     if (showPlayerDesignDialog) {
@@ -1137,6 +1169,14 @@ fun AppearanceSettings(
                     },
                     onClick = { showPlayerDesignDialog = true }
                 ),
+                if (scrollPlayer && !useNewPlayerDesign) {
+                    Material3SettingsItem(
+                        icon = painterResource(R.drawable.palette),
+                        title = { Text("Lyrics style") },
+                        description = { Text(lyricsScreenStyleName(lyricsScreenStyle)) },
+                        onClick = { showLyricsScreenStyleDialog = true }
+                    )
+                } else null,
                 Material3SettingsItem(
                     icon = painterResource(R.drawable.gradient),
                     title = { Text(stringResource(R.string.player_background_style)) },

@@ -90,6 +90,18 @@ val SquigglySliderKey = booleanPreferencesKey("squigglySlider")
 val SwipeToSongKey = booleanPreferencesKey("SwipeToSong")
 val SwipeToRemoveSongKey = booleanPreferencesKey("SwipeToRemoveSong")
 val ScrollPlayerDesignKey = booleanPreferencesKey("scrollPlayerDesign")
+val LyricsScreenStyleKey = stringPreferencesKey("lyricsScreenStyle")
+
+enum class LyricsScreenStyle {
+    SPOTLIGHT,
+    KARAOKE,
+    BUBBLES,
+    WHEEL,
+    POSTER,
+    VINYL,
+    CINEMA
+}
+
 val UseNewPlayerDesignKey= booleanPreferencesKey("useNewPlayerDesign")
 val UseExpressiveAlbumDesignKey = booleanPreferencesKey("useExpressiveAlbumDesign")
 val ExpressiveSongAlbumImageKey = booleanPreferencesKey("expressiveSongAlbumImage")

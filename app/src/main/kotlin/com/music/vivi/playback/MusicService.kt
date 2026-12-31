@@ -4157,8 +4157,12 @@ class MusicService :
                         else -> CHUNK_LENGTH
                     }
 
+                    // Sirf shuru ka hissa cache me ho to URL resolve karna zaroori hai,
+                    // warna cache khatam hote hi playback atak jata hai.
+                    val knownLength = dataSpec.length >= 0 || contentLength != null
+
                     if (downloadCache.isCached(mediaId, dataSpec.position, requiredLength) ||
-                        playerCache.isCached(mediaId, dataSpec.position, CHUNK_LENGTH)
+                        (knownLength && playerCache.isCached(mediaId, dataSpec.position, requiredLength))
                     ) {
                         scope.launch(Dispatchers.IO) { recoverSong(mediaId) }
                         return@Factory dataSpec
