@@ -91,10 +91,20 @@ object LrcLib {
         }.body<List<Track>>()
     }.getOrDefault(emptyList())
 
+    private fun usable(track: Track, strict: Boolean, title: String, artist: String): Boolean {
+        if (track.syncedLyrics == null && track.plainLyrics == null) return false
+        if (!strict) return true
+        fun key(s: String) = s.lowercase().filter { it.isLetterOrDigit() }
+        fun same(a: String, b: String) = a.isEmpty() || b.isEmpty() || a in b || b in a
+        return same(key(cleanTitle(track.trackName)), key(title)) &&
+            same(key(cleanArtist(track.artistName)), key(artist))
+    }
+
     private suspend fun queryLyrics(
         artist: String,
         title: String,
         album: String? = null,
+        strict: Boolean = false,
     ): List<Track> {
         val cleanedTitle = cleanTitle(title)
         val cleanedArtist = cleanArtist(artist)
@@ -104,28 +114,28 @@ object LrcLib {
             trackName = cleanedTitle,
             artistName = cleanedArtist,
             albumName = album
-        ).filter { it.syncedLyrics != null || it.plainLyrics != null }
+        ).filter { usable(it, strict, cleanedTitle, cleanedArtist) }
         
         if (results.isNotEmpty()) return results
         
         // Strategy 2: Search with cleaned title only (artist might be different)
         results = queryLyricsWithParams(
             trackName = cleanedTitle
-        ).filter { it.syncedLyrics != null || it.plainLyrics != null }
+        ).filter { usable(it, strict, cleanedTitle, cleanedArtist) }
         
         if (results.isNotEmpty()) return results
         
         // Strategy 3: Use q parameter with combined search
         results = queryLyricsWithParams(
             query = "$cleanedArtist $cleanedTitle"
-        ).filter { it.syncedLyrics != null || it.plainLyrics != null }
+        ).filter { usable(it, strict, cleanedTitle, cleanedArtist) }
         
         if (results.isNotEmpty()) return results
         
         // Strategy 4: Use q parameter with just title
         results = queryLyricsWithParams(
             query = cleanedTitle
-        ).filter { it.syncedLyrics != null || it.plainLyrics != null }
+        ).filter { usable(it, strict, cleanedTitle, cleanedArtist) }
         
         if (results.isNotEmpty()) return results
         
@@ -134,7 +144,7 @@ object LrcLib {
             results = queryLyricsWithParams(
                 trackName = title.trim(),
                 artistName = artist.trim()
-            ).filter { it.syncedLyrics != null || it.plainLyrics != null }
+            ).filter { usable(it, strict, cleanedTitle, cleanedArtist) }
         }
         
         return results
@@ -146,7 +156,7 @@ object LrcLib {
         duration: Int,
         album: String? = null,
     ) = runCatching {
-        val tracks = queryLyrics(artist, title, album)
+        val tracks = queryLyrics(artist, title, album, strict = true)
         val cleanedTitle = cleanTitle(title)
         val cleanedArtist = cleanArtist(artist)
 

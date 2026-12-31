@@ -155,6 +155,8 @@ import com.music.vivi.constants.ScrobbleDelayPercentKey
 import com.music.vivi.constants.ScrobbleDelaySecondsKey
 import com.music.vivi.constants.ScrobbleMinSongDurationKey
 import com.music.vivi.constants.ShowLyricsKey
+import com.music.vivi.constants.UseNewPlayerDesignKey
+import com.music.vivi.constants.ScrollPlayerDesignKey
 import com.music.vivi.constants.ShuffleModeKey
 import com.music.vivi.constants.ShufflePlaylistFirstKey
 import com.music.vivi.constants.PreventDuplicateTracksInQueueKey
@@ -1203,7 +1205,10 @@ class MusicService :
 
         combine(
             currentMediaMetadata.distinctUntilChangedBy { it?.id },
-            dataStore.data.map { it[ShowLyricsKey] ?: false }.distinctUntilChanged(),
+            dataStore.data.map {
+                (it[ShowLyricsKey] ?: false) ||
+                    ((it[ScrollPlayerDesignKey] ?: true) && !(it[UseNewPlayerDesignKey] ?: false))
+            }.distinctUntilChanged(),
         ) { mediaMetadata, showLyrics ->
             mediaMetadata to showLyrics
         }.collectLatest(scope) { (mediaMetadata, showLyrics) ->
@@ -1219,6 +1224,18 @@ class MusicService :
                             provider = lyricsWithProvider.provider,
                         ),
                     )
+                }
+            }
+            // agle gaane ki lyrics pehle se le aao
+            if (showLyrics && mediaMetadata != null && player.nextMediaItemIndex != C.INDEX_UNSET) {
+                val next = player.getMediaItemAt(player.nextMediaItemIndex).metadata
+                if (next != null && database.lyrics(next.id).first() == null) {
+                    val result = lyricsHelper.getLyrics(next)
+                    if (result.lyrics != LyricsEntity.LYRICS_NOT_FOUND) {
+                        database.query {
+                            upsert(LyricsEntity(id = next.id, lyrics = result.lyrics, provider = result.provider))
+                        }
+                    }
                 }
             }
         }
@@ -3143,7 +3160,9 @@ class MusicService :
 
         // Nothing to do — URL is already cached and hasn't expired
         val cachedEntry = songUrlCache[nextMediaId]
-        if (cachedEntry != null && cachedEntry.expiresAtMs > System.currentTimeMillis()) return
+        if (cachedEntry != null && cachedEntry.expiresAtMs > System.currentTimeMillis() &&
+            contentLengthCache.get(nextMediaId)?.let { playerCache.isCached(nextMediaId, 0L, it) } == true
+        ) return
 
         prefetchJob = scope.launch(Dispatchers.IO + SilentHandler) {
             Timber.tag(TAG).d("[Prefetch] Resolving stream URL for next track: $nextMediaId")
@@ -3204,11 +3223,18 @@ class MusicService :
                     }
                     // Pre-buffer the next track's initial bytes into playerCache so track transitions start instantly.
                     val adaptive = dataStore.get(AdaptiveNetworkStreamingKey, true)
-                    val prefetchBytes = if (adaptive) {
-                        NetworkStreamingProfile.current(connectivityManager).prefetchAudioBytes
-                    } else {
-                        PREFETCH_AUDIO_BYTES
-                    }
+                    val prefetchBytes = playbackData.format?.contentLength?.takeIf { it > 0L }
+                        ?: if (adaptive) {
+                            NetworkStreamingProfile.current(connectivityManager).prefetchAudioBytes
+                        } else {
+                            PREFETCH_AUDIO_BYTES
+                        }
+                    // Pehle chalu gaana poora buffer hone do, warna dono net ke liye ladenge
+                    while (isActive && withContext(Dispatchers.Main) {
+                            player.duration == C.TIME_UNSET || player.bufferedPosition < player.duration - 2_000 ||
+                                player.duration - player.currentPosition > 60_000
+                        }
+                    ) delay(2_000)
                     if (isActive &&
                         prefetchBytes > 0L &&
                         !downloadCache.isCached(nextMediaId, 0L, 1L) &&
@@ -3220,14 +3246,18 @@ class MusicService :
                                 .setUpstreamDataSourceFactory(OkHttpDataSource.Factory(streamOkHttpClient))
                                 .setFlags(FLAG_IGNORE_CACHE_ON_ERROR)
                                 .createDataSource()
-                            val spec = DataSpec.Builder()
-                                .setUri(playbackData.streamUrl.toUri())
-                                .setKey(nextMediaId)
-                                .setPosition(0L)
-                                .setLength(prefetchBytes)
-                                .setHttpRequestHeaders(playbackData.streamHeaders)
-                                .build()
-                            CacheWriter(cacheDs, spec, null, null).cache()
+                            var start = 0L
+                            while (isActive && start < prefetchBytes) {
+                                val spec = DataSpec.Builder()
+                                    .setUri(playbackData.streamUrl.toUri())
+                                    .setKey(nextMediaId)
+                                    .setPosition(start)
+                                    .setLength(minOf(CHUNK_LENGTH, prefetchBytes - start))
+                                    .setHttpRequestHeaders(playbackData.streamHeaders)
+                                    .build()
+                                CacheWriter(cacheDs, spec, null, null).cache()
+                                start += CHUNK_LENGTH
+                            }
                             Timber.tag(TAG).d("[Prefetch] Pre-buffered ${prefetchBytes / 1024} KiB for $nextMediaId")
                         }
                     }
@@ -3645,6 +3675,15 @@ class MusicService :
         val failedClient = mediaId?.let { songUrlCache[it]?.clientName }
         Timber.tag(TAG).w(error, "Player error occurred for $mediaId: errorCode=${error.errorCode}, message=${error.message}")
         reportException(error)
+
+        // Net ki dikkat me cache mat mitao, bas wait karke dobara koshish karo
+        if (!isStreamResolveFailure(error) &&
+            error.errorCode != PlaybackException.ERROR_CODE_IO_INVALID_HTTP_CONTENT_TYPE &&
+            isNetworkRelatedError(error)
+        ) {
+            waitOnNetworkError()
+            return
+        }
 
         // Check if this song has failed too many times
         if (mediaId != null && hasExceededRetryLimit(mediaId)) {

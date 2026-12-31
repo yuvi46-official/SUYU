@@ -290,6 +290,20 @@ private fun LyricsPreviewCard(
     onShowLyrics: () -> Unit,
 ) {
     val lyrics = rememberPlayerLyrics()
+    if (lyrics.loading) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(CardShape)
+                .background(rememberArtworkColor(metadata.thumbnailUrl))
+                .padding(16.dp)
+        ) {
+            Text("Lyrics preview", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            Text("Loading\u2026", color = Color.White.copy(alpha = 0.65f), fontSize = 14.sp)
+        }
+        return
+    }
     if (lyrics.lines.isEmpty()) return
     val current = rememberCurrentLine(lyrics, positionProvider)
     val start = (current - 4).coerceIn(0, (lyrics.lines.size - 5).coerceAtLeast(0))
@@ -505,7 +519,7 @@ fun FullLyricsScreen(
     val color = rememberArtworkColor(mediaMetadata.thumbnailUrl)
     val listState = rememberLazyListState()
     var dragPosition by remember { mutableStateOf<Float?>(null) }
-    val style by rememberEnumPreference(LyricsScreenStyleKey, LyricsScreenStyle.SPOTLIGHT)
+    val style by rememberEnumPreference(LyricsScreenStyleKey, LyricsScreenStyle.APPLE)
 
     BackHandler(onBack = onDismiss)
 
@@ -518,7 +532,6 @@ fun FullLyricsScreen(
 
     LaunchedEffect(mediaMetadata.id) { listState.scrollToItem(0) }
     Box(Modifier.fillMaxSize().background(color)) {
-    if (style == LyricsScreenStyle.CINEMA) CinemaBackdrop(mediaMetadata.thumbnailUrl)
     Column(
         Modifier
             .fillMaxSize()
@@ -589,8 +602,6 @@ fun FullLyricsScreen(
                 )
                 lyrics.synced -> StyledLyrics(
                     style = style,
-                    isPlaying = isPlaying,
-                    artworkUrl = mediaMetadata.thumbnailUrl,
                     lines = lyrics.lines,
                     current = current,
                     positionProvider = {

@@ -371,6 +371,11 @@ object LyricsUtils {
         }
     }
 
+    private val CREDIT_LINE_REGEX = Regex(
+        "^\\s*((lyrics|lyricist|composer|composed|music|singers?|artists?|album|producer|produced|label|written|arranged|mixed|mastered)(\\s+by)?\\s*[:：]|(作词|作曲|编曲|制作人)\\s*[:：])",
+        RegexOption.IGNORE_CASE
+    )
+
     fun parseLyrics(lyrics: String): List<LyricsEntry> {
         // Unescape JSON string if needed
         val unescapedLyrics = lyrics
@@ -395,11 +400,12 @@ object LyricsUtils {
             RICH_SYNC_WORD_REGEX.containsMatchIn(line)
         }
         
-        return if (isRichSync) {
+        val entries = if (isRichSync) {
             parseRichSyncLyrics(lines)
         } else {
             parseStandardLyrics(lines)
         }
+        return entries.filterNot { CREDIT_LINE_REGEX.containsMatchIn(it.text) }
     }
     
     /**

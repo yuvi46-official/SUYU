@@ -119,18 +119,6 @@ constructor(
                     val providers = resolveLyricsProviders()
                     val artistsStr = mediaMetadata.artists.joinToString { it.name }
 
-                    // Resolve ISRC for exact recording match if BiniLyrics is enabled
-                    val resolvedIsrc = isrcs[mediaMetadata.id] ?: withTimeoutOrNull(2500L) {
-                        if (providers.any { it.name == "BiniLyrics" || it.name == "Bini Lyrics" }) {
-                            BiniLyricsProvider.identify(
-                                mediaMetadata.title,
-                                artistsStr,
-                                mediaMetadata.duration,
-                                mediaMetadata.album?.title,
-                            )
-                        } else null
-                    }?.also { if (it.isNotBlank()) isrcs[mediaMetadata.id] = it }
-
                     val channel = kotlinx.coroutines.channels.Channel<Triple<Int, String, String>>(kotlinx.coroutines.channels.Channel.UNLIMITED)
                     
                     // Genius is kept lazy and executed only as a fallback if all synced providers miss
@@ -139,6 +127,19 @@ constructor(
                         if (provider.isEnabled(context)) {
                             launch {
                                 try {
+                                    // ISRC sirf LrcRed ko chahiye, baaki providers iska wait na karein
+                                    val resolvedIsrc = if (provider.name == "LrcRed") {
+                                        isrcs[mediaMetadata.id] ?: withTimeoutOrNull(2500L) {
+                                            if (providers.any { it.name == "BiniLyrics" }) {
+                                                BiniLyricsProvider.identify(
+                                                    mediaMetadata.title,
+                                                    artistsStr,
+                                                    mediaMetadata.duration,
+                                                    mediaMetadata.album?.title,
+                                                )
+                                            } else null
+                                        }?.also { if (it.isNotBlank()) isrcs[mediaMetadata.id] = it }
+                                    } else null
                                     withTimeoutOrNull(3500L) {
                                         val isrcResult = if (provider.name == "LrcRed" && !resolvedIsrc.isNullOrBlank()) {
                                             LrcRedLyricsProvider.getLyricsByIsrc(resolvedIsrc)

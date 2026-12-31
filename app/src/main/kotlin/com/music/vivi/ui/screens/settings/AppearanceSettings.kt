@@ -201,7 +201,7 @@ fun AppearanceSettings(
         defaultValue = false
     )
     
-    val (scrollPlayer, onScrollPlayerChange) = rememberPreference(ScrollPlayerDesignKey, defaultValue = false)
+    val (scrollPlayer, onScrollPlayerChange) = rememberPreference(ScrollPlayerDesignKey, defaultValue = true)
 
     val currentPlayerDesign = remember(useNewPlayerDesign, scrollPlayer) {
         when {
@@ -213,18 +213,13 @@ fun AppearanceSettings(
     var showPlayerDesignDialog by rememberSaveable { mutableStateOf(false) }
     val (lyricsScreenStyle, onLyricsScreenStyleChange) = rememberEnumPreference(
         LyricsScreenStyleKey,
-        defaultValue = LyricsScreenStyle.SPOTLIGHT
+        defaultValue = LyricsScreenStyle.APPLE
     )
     var showLyricsScreenStyleDialog by rememberSaveable { mutableStateOf(false) }
     val lyricsScreenStyleName: (LyricsScreenStyle) -> String = {
         when (it) {
+            LyricsScreenStyle.APPLE -> "Apple Music"
             LyricsScreenStyle.SPOTLIGHT -> "Spotlight"
-            LyricsScreenStyle.KARAOKE -> "Karaoke"
-            LyricsScreenStyle.BUBBLES -> "Chat bubbles"
-            LyricsScreenStyle.WHEEL -> "3D Wheel"
-            LyricsScreenStyle.POSTER -> "Poster"
-            LyricsScreenStyle.VINYL -> "Vinyl"
-            LyricsScreenStyle.CINEMA -> "Cinema"
         }
     }
     

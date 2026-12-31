@@ -66,7 +66,7 @@ object LrcCxLyricsProvider : LyricsProvider {
         val hits = searchHits(title, artist, album)
             .filter { !it.lrc_ttml.isNullOrBlank() || !it.lrc.isNullOrBlank() }
 
-        val match = bestHit(hits, duration)
+        val match = bestHit(hits.filter { isSameTitle(it.title, title) }, duration)
             ?: throw IllegalStateException("No lyrics found on api.lrc.cx")
 
         extractLyrics(match)
@@ -115,14 +115,21 @@ object LrcCxLyricsProvider : LyricsProvider {
     private fun bestHit(hits: List<Hit>, durationSeconds: Int): Hit? {
         if (hits.isEmpty()) return null
         val compatible = hits.filter { isDurationCompatible(it.duration, durationSeconds) }
-        val pool = compatible.ifEmpty { hits }
+        val pool = compatible
         // Prefer word-by-word TTML hits when available
         val wordSynced = pool.firstOrNull { !it.lrc_ttml.isNullOrBlank() }
         if (wordSynced != null) return wordSynced
         if (durationSeconds <= 0) return pool.first()
         val target = durationSeconds.toDouble()
-        return compatible.firstOrNull()
-            ?: hits.minByOrNull { it.duration?.let { d -> abs(d - target) } ?: Double.MAX_VALUE }
+        return compatible.minByOrNull { it.duration?.let { d -> abs((if (d > 1000.0) d / 1000.0 else d) - target) } ?: Double.MAX_VALUE }
+    }
+
+    private fun isSameTitle(found: String?, wanted: String): Boolean {
+        fun core(s: String) = s.replace(Regex("""[(\[][^)\]]*[)\]]"""), " ")
+            .substringBefore(" - ").lowercase().filter { it.isLetterOrDigit() }
+        val a = core(found ?: return true)
+        val b = core(wanted)
+        return a.isEmpty() || b.isEmpty() || a in b || b in a
     }
 
     private fun isDurationCompatible(hitDuration: Double?, durationSeconds: Int): Boolean {

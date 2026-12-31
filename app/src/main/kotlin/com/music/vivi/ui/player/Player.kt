@@ -365,7 +365,7 @@ fun BottomSheetPlayer(
         UseNewPlayerDesignKey,
         defaultValue = false
     )
-    val scrollPlayerPref by rememberPreference(ScrollPlayerDesignKey, false)
+    val scrollPlayerPref by rememberPreference(ScrollPlayerDesignKey, true)
     val scrollPlayer = scrollPlayerPref && !useNewPlayerDesign
     var showFullLyrics by rememberSaveable { mutableStateOf(false) }
     val (hidePlayerThumbnail, onHidePlayerThumbnailChange) = rememberPreference(HidePlayerThumbnailKey, false)
@@ -2762,12 +2762,6 @@ fun BottomSheetPlayer(
                                     }
                 }
 
-                if (scrollPlayer && LocalConfiguration.current.orientation != Configuration.ORIENTATION_LANDSCAPE) {
-                    // queue button ke barabar jagah, taaki ye button theek beech me aaye
-                    Spacer(Modifier.size(32.dp))
-                    Spacer(Modifier.weight(1f))
-                }
-
                                     // Center: Audio Device / Routing
                                     val isConnected = bluetoothDeviceName != null
                                     val tintColor = if (isConnected) textButtonColor else textButtonColor.copy(alpha = 0.5f)
@@ -2787,7 +2781,34 @@ fun BottomSheetPlayer(
                                         R.drawable.phone_android
                                     }
 
-                                    Column(
+                                    if (scrollPlayer && LocalConfiguration.current.orientation != Configuration.ORIENTATION_LANDSCAPE) {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                            modifier = Modifier
+                                                .widthIn(max = 220.dp)
+                                                .clickable(
+                                                    interactionSource = remember { MutableInteractionSource() },
+                                                    indication = null,
+                                                    onClick = { showAudioDeviceBottomSheet = true }
+                                                )
+                                                .padding(vertical = 6.dp)
+                                        ) {
+                                            Icon(
+                                                painter = painterResource(outputIconRes),
+                                                contentDescription = label,
+                                                tint = tintColor,
+                                                modifier = Modifier.size(if (isConnected) 24.dp else 18.dp)
+                                            )
+                                            Text(
+                                                text = label,
+                                                style = MaterialTheme.typography.labelMedium,
+                                                color = tintColor,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                        }
+                                    } else Column(
                                         horizontalAlignment = Alignment.CenterHorizontally,
                                         modifier = Modifier
                                             .widthIn(max = 180.dp)

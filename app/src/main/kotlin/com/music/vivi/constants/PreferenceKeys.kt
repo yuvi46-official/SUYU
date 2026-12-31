@@ -93,13 +93,8 @@ val ScrollPlayerDesignKey = booleanPreferencesKey("scrollPlayerDesign")
 val LyricsScreenStyleKey = stringPreferencesKey("lyricsScreenStyle")
 
 enum class LyricsScreenStyle {
-    SPOTLIGHT,
-    KARAOKE,
-    BUBBLES,
-    WHEEL,
-    POSTER,
-    VINYL,
-    CINEMA
+    APPLE,
+    SPOTLIGHT
 }
 
 val UseNewPlayerDesignKey= booleanPreferencesKey("useNewPlayerDesign")
