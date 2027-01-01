@@ -163,39 +163,6 @@ val GoogleSansFlex = FontFamily(
     )
 )
 
-private fun buildWavyRingPath(
-    cx: Float,
-    cy: Float,
-    radius: Float,
-    amplitude: Float,
-    ripples: Int,
-    startAngleDeg: Float = 0f,
-    sweepAngleDeg: Float = 360f,
-    isClosed: Boolean = true
-): Path {
-    val path = Path()
-    val steps = (sweepAngleDeg * 1.5f).toInt().coerceAtLeast(30)
-    val degToRad = (Math.PI / 180.0).toFloat()
-    val startRad = startAngleDeg * degToRad
-    val sweepRad = sweepAngleDeg * degToRad
-    for (i in 0..steps) {
-        val fraction = i.toFloat() / steps.toFloat()
-        val theta = startRad + fraction * sweepRad
-        val r = radius + amplitude * kotlin.math.sin(ripples * theta)
-        val x = cx + r * kotlin.math.cos(theta)
-        val y = cy + r * kotlin.math.sin(theta)
-        if (i == 0) {
-            path.moveTo(x, y)
-        } else {
-            path.lineTo(x, y)
-        }
-    }
-    if (isClosed) {
-        path.close()
-    }
-    return path
-}
-
 @Composable
 fun SetupWizardScreen(
     onFinished: () -> Unit,
@@ -227,7 +194,6 @@ fun SetupWizardScreen(
         return
     }
 
-    var currentStep by rememberSaveable { mutableIntStateOf(0) }
     LaunchedEffect(Unit) { preloadArtists() }
     var showLanguage by rememberSaveable { mutableStateOf(false) }
     val (language, onLanguageChange) = rememberPreference(key = AppLanguageKey, defaultValue = SYSTEM_DEFAULT)
@@ -495,18 +461,11 @@ fun SetupWizardScreen(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    BackHandler(enabled = currentStep > 0) {
-        currentStep = if (currentStep == 3) 0 else currentStep - 1
-    }
-
-    val bounceAnim = remember { Animatable(0f) }
-    val primaryColor = MaterialTheme.colorScheme.primary
-
     Box(
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
-            .then(if (currentStep == 0) Modifier.drawBehind {
+            .drawBehind {
                             // WelcomeAurora (design C)
                             fun glow(color: Color, x: Float, y: Float) {
                                 val center = Offset(size.width * x, size.height * y)
@@ -516,148 +475,27 @@ fun SetupWizardScreen(
                             drawRect(Color(0xFF151112))
                             glow(Color(0x99FF8590), 0.2f, 0.15f)
                             glow(Color(0x887C4DFF), 0.9f, 0.4f)
-                        } else Modifier)
+                        }
             .navigationBarsPadding()
     ) {
-        AnimatedVisibility(
-            visible = false, // wavy rings band
-            enter = fadeIn(tween(250)),
-            exit = fadeOut(tween(250))
-        ) {
-            Canvas(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .pointerInput(Unit) {
-                        detectTapGestures {
-                            scope.launch {
-                                bounceAnim.animateTo(
-                                    targetValue = 1f,
-                                    animationSpec = tween(durationMillis = 140, easing = FastOutSlowInEasing)
-                                )
-                                bounceAnim.animateTo(
-                                    targetValue = 0f,
-                                    animationSpec = spring(
-                                        dampingRatio = Spring.DampingRatioMediumBouncy,
-                                        stiffness = Spring.StiffnessLow
-                                    )
-                                )
-                            }
-                        }
-                    }
-            ) {
-                val baseWidth = 390f
-                val scale = if (size.width > size.height) {
-                    size.height / baseWidth
-                } else {
-                    size.width / baseWidth
-                }
-
-                val bounceOffset = 45f * scale * bounceAnim.value
-
-                val topRing = buildWavyRingPath(
-                    cx = size.width - (65f * scale),
-                    cy = (106f * scale) - bounceOffset,
-                    radius = 160f * scale,
-                    amplitude = (8f + 3f * bounceAnim.value) * scale,
-                    ripples = 12
-                )
-
-                val bottomRing = buildWavyRingPath(
-                    cx = 139f * scale,
-                    cy = size.height - (215f * scale) + bounceOffset,
-                    radius = 276f * scale,
-                    amplitude = (12f + 4f * bounceAnim.value) * scale,
-                    ripples = 14,
-                    startAngleDeg = 180f,
-                    sweepAngleDeg = 180f,
-                    isClosed = false
-                )
-
-                val stroke = Stroke(
-                    width = 1.5.dp.toPx(),
-                    join = StrokeJoin.Round,
-                    cap = StrokeCap.Round
-                )
-
-                val ringColor = primaryColor.copy(alpha = 0.5f)
-
-                drawPath(path = topRing, color = ringColor, style = stroke)
-                drawPath(path = bottomRing, color = ringColor, style = stroke)
-            }
-        }
-
         Column(
             modifier = Modifier.fillMaxSize()
         ) {
             TopAppBar(
                 title = {},
-                navigationIcon = {
-                    if (currentStep > 0) {
-                        IconButton(onClick = { currentStep = if (currentStep == 3) 0 else currentStep - 1 }) {
-                            Icon(
-                                painter = painterResource(R.drawable.arrow_back),
-                                contentDescription = stringResource(R.string.back_button_desc)
-                            )
-                        }
-                    }
-                },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = Color.Transparent
                 )
             )
 
-        val targetProgress = when (currentStep) {
-            1 -> 0.25f
-            2 -> 0.50f
-            3 -> 0.50f
-            4 -> 1.0f
-            else -> 0f
-        }
-        val animatedProgress by animateFloatAsState(
-            targetValue = targetProgress,
-            animationSpec = tween(durationMillis = 400, easing = FastOutSlowInEasing),
-            label = "SetupWizardProgress"
-        )
-        val progressAlpha by animateFloatAsState(
-            targetValue = if (currentStep > 0) 1f else 0f,
-            animationSpec = tween(durationMillis = 300),
-            label = "SetupWizardProgressAlpha"
-        )
+        Spacer(Modifier.height(6.dp))
 
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 24.dp)
-                .alpha(progressAlpha)
-        ) {
-            LinearProgressIndicator(
-                progress = { animatedProgress },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(6.dp)
-                    .clip(RoundedCornerShape(3.dp))
-            )
-        }
-
-        AnimatedContent(
-            targetState = currentStep,
-            transitionSpec = {
-                if (targetState > initialState) {
-                    (slideInHorizontally { width -> width } + fadeIn(tween(250))) togetherWith
-                        (slideOutHorizontally { width -> -width } + fadeOut(tween(200)))
-                } else {
-                    (slideInHorizontally { width -> -width } + fadeIn(tween(250))) togetherWith
-                        (slideOutHorizontally { width -> width } + fadeOut(tween(200)))
-                }.using(null)
-            },
-            label = "SetupWizardStepTransition",
-            modifier = Modifier
-                .fillMaxWidth()
                 .weight(1f)
                 .clipToBounds()
-        ) { step ->
-            when (step) {
-                0 -> {
+        ) {
                     MaterialTheme(
                         colorScheme = darkColorScheme(
                             primary = Color(0xFFFF8590), onPrimary = Color(0xFF2A070B),
@@ -881,286 +719,6 @@ fun SetupWizardScreen(
                     }
                     }
                 }
-            3 -> {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 24.dp)
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f)
-                            .verticalScroll(rememberScrollState()),
-                            verticalArrangement = Arrangement.spacedBy(16.dp)
-                        ) {
-                            Spacer(Modifier.height(24.dp))
-
-                            Text(
-                                text = stringResource(R.string.setup_community_title),
-                                fontSize = 36.sp,
-                                fontWeight = FontWeight.Bold,
-                                fontFamily = GoogleSansFlex,
-                                color = MaterialTheme.colorScheme.onBackground
-                            )
-
-                            Text(
-                                text = stringResource(R.string.setup_community_desc),
-                                fontSize = 15.sp,
-                                lineHeight = 22.sp,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-
-                            Spacer(Modifier.height(8.dp))
-
-                            val cookieShape = SquircleShape
-
-                            ExpressiveSettingGroup(
-                                items = listOf(
-                                    Material3SettingsItem(
-                                        title = {
-                                            Text(
-                                                text = stringResource(R.string.developer_name),
-                                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                                                color = MaterialTheme.colorScheme.primary
-                                            )
-                                        },
-                                        description = {
-                                            Surface(
-                                                modifier = Modifier.padding(top = 4.dp),
-                                                shape = CircleShape,
-                                                color = MaterialTheme.colorScheme.secondaryContainer,
-                                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                                            ) {
-                                                Row(
-                                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                                                    verticalAlignment = Alignment.CenterVertically,
-                                                ) {
-                                                    Box(
-                                                        modifier = Modifier
-                                                            .size(16.dp)
-                                                            .clip(cookieShape)
-                                                            .background(MaterialTheme.colorScheme.secondary),
-                                                        contentAlignment = Alignment.Center
-                                                    ) {
-                                                        Icon(
-                                                            painter = painterResource(R.drawable.check),
-                                                            contentDescription = null,
-                                                            tint = MaterialTheme.colorScheme.onSecondary,
-                                                            modifier = Modifier.size(10.dp)
-                                                        )
-                                                    }
-                                                    Spacer(modifier = Modifier.width(6.dp))
-                                                    Text(
-                                                        text = stringResource(R.string.app_developer),
-                                                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-                                                    )
-                                                }
-                                            }
-                                        },
-                                        leadingContent = {
-                                            Image(
-                                                painter = painterResource(R.drawable.dev),
-                                                contentDescription = null,
-                                                modifier = Modifier
-                                                    .size(24.dp)
-                                                    .clip(cookieShape),
-                                                contentScale = ContentScale.Crop
-                                            )
-                                        },
-                                        onClick = {
-                                            uriHandler.safeOpenUri(context, "https://github.com/yuvi46-official")
-                                        },
-                                        isExternalLink = true
-                                    )
-                                )
-                            )
-
-                            Spacer(Modifier.height(24.dp))
-                        }
-
-                        Column(modifier = Modifier.fillMaxWidth()) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                FilledTonalButton(
-                                    onClick = { currentStep = 4 },
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .height(56.dp),
-                                    shapes = ButtonDefaults.shapes(
-                                        shape = RoundedCornerShape(28.dp),
-                                        pressedShape = RoundedCornerShape(16.dp)
-                                    ),
-                                    contentPadding = PaddingValues(horizontal = 24.dp)
-                                ) {
-                                    Text(
-                                        text = stringResource(R.string.continue_action),
-                                        fontSize = 16.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        fontFamily = GoogleSansFlex,
-                                        maxLines = 1
-                                    )
-                                }
-                                Button(
-                                    onClick = { currentStep = 4 },
-                                    modifier = Modifier.size(56.dp),
-                                    shapes = ButtonDefaults.shapes(
-                                        shape = RoundedCornerShape(20.dp),
-                                        pressedShape = RoundedCornerShape(14.dp)
-                                    ),
-                                    contentPadding = PaddingValues(0.dp)
-                                ) {
-                                    Icon(
-                                        painter = painterResource(R.drawable.arrow_forward),
-                                        contentDescription = null,
-                                        modifier = Modifier.size(24.dp)
-                                    )
-                                }
-                            }
-
-                            Spacer(modifier = Modifier.height(24.dp))
-                        }
-                    }
-                }
-            4 -> {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 24.dp)
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f)
-                            .verticalScroll(rememberScrollState()),
-                        verticalArrangement = Arrangement.spacedBy(16.dp)
-                    ) {
-                        Spacer(Modifier.height(24.dp))
-
-                        Text(
-                            text = stringResource(R.string.setup_all_set_title),
-                            fontSize = 36.sp,
-                            fontWeight = FontWeight.Bold,
-                            fontFamily = GoogleSansFlex,
-                            color = MaterialTheme.colorScheme.onBackground
-                        )
-
-                        Text(
-                            text = stringResource(R.string.setup_all_set_desc),
-                            fontSize = 15.sp,
-                            lineHeight = 22.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-
-                        Spacer(Modifier.height(8.dp))
-
-                        ExpressiveSettingGroup(
-                            items = listOf(
-                                Material3SettingsItem(
-                                    icon = painterResource(R.drawable.play),
-                                    title = {
-                                        Text(
-                                            text = stringResource(R.string.setup_feature_seamless_title),
-                                            fontWeight = FontWeight.Bold,
-                                            fontFamily = GoogleSansFlex
-                                        )
-                                    },
-                                    description = {
-                                        Text(
-                                            text = stringResource(R.string.setup_feature_seamless_desc),
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                ),
-                                Material3SettingsItem(
-                                    icon = painterResource(R.drawable.block),
-                                    title = {
-                                        Text(
-                                            text = stringResource(R.string.setup_feature_adfree_title),
-                                            fontWeight = FontWeight.Bold,
-                                            fontFamily = GoogleSansFlex
-                                        )
-                                    },
-                                    description = {
-                                        Text(
-                                            text = stringResource(R.string.setup_feature_adfree_desc),
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                ),
-                                Material3SettingsItem(
-                                    icon = painterResource(R.drawable.download),
-                                    title = {
-                                        Text(
-                                            text = stringResource(R.string.setup_feature_offline_title),
-                                            fontWeight = FontWeight.Bold,
-                                            fontFamily = GoogleSansFlex
-                                        )
-                                    },
-                                    description = {
-                                        Text(
-                                            text = stringResource(R.string.setup_feature_offline_desc),
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                )
-                            )
-                        )
-
-                        Spacer(Modifier.height(24.dp))
-                    }
-
-                    Column(modifier = Modifier.fillMaxWidth()) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            FilledTonalButton(
-                                onClick = { askSuyuLogin = true },
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(56.dp),
-                                shapes = ButtonDefaults.shapes(
-                                    shape = RoundedCornerShape(28.dp),
-                                    pressedShape = RoundedCornerShape(16.dp)
-                                ),
-                                contentPadding = PaddingValues(horizontal = 24.dp)
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.setup_btn_start_listening),
-                                    fontSize = 16.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    fontFamily = GoogleSansFlex,
-                                    maxLines = 1
-                                )
-                            }
-                            Button(
-                                onClick = { askSuyuLogin = true },
-                                modifier = Modifier.size(56.dp),
-                                shapes = ButtonDefaults.shapes(
-                                    shape = RoundedCornerShape(20.dp),
-                                    pressedShape = RoundedCornerShape(14.dp)
-                                ),
-                                contentPadding = PaddingValues(0.dp)
-                            ) {
-                                Icon(
-                                    painter = painterResource(R.drawable.arrow_forward),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(24.dp)
-                                )
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.height(24.dp))
-                    }
-                }
-            }
-            }
-        }
         }
     }
 
