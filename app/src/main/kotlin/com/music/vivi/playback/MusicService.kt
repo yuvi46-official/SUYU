@@ -1750,11 +1750,11 @@ class MusicService :
                 duckRestoreJob = null
                 hasAudioFocus = true
 
-                if (wasPlayingBeforeAudioFocusLoss && !player.isPlaying && !reentrantFocusGain) {
+                if (wasPlayingBeforeAudioFocusLoss && !player.playWhenReady && !reentrantFocusGain) {
                     reentrantFocusGain = true
                     scope.launch {
                         delay(300)
-                        if (hasAudioFocus && wasPlayingBeforeAudioFocusLoss && !player.isPlaying) {
+                        if (hasAudioFocus && wasPlayingBeforeAudioFocusLoss && !player.playWhenReady) {
                             // Don't start local playback if casting
                             if (castConnectionHandler?.isCasting?.value != true) {
                                 player.play()
@@ -1775,8 +1775,8 @@ class MusicService :
                 duckRestoreJob?.cancel()
                 duckRestoreJob = null
                 hasAudioFocus = false
-                wasPlayingBeforeAudioFocusLoss = player.isPlaying
-                if (player.isPlaying) {
+                wasPlayingBeforeAudioFocusLoss = false
+                if (player.playWhenReady) {
                     player.pause()
                 }
                 abandonAudioFocus()
@@ -1787,8 +1787,8 @@ class MusicService :
                 duckRestoreJob?.cancel()
                 duckRestoreJob = null
                 hasAudioFocus = false
-                wasPlayingBeforeAudioFocusLoss = player.isPlaying
-                if (player.isPlaying) {
+                wasPlayingBeforeAudioFocusLoss = shouldResumeAfterFocusLoss()
+                if (player.playWhenReady) {
                     player.pause()
                 }
                 lastAudioFocusState = focusChange
@@ -1796,7 +1796,7 @@ class MusicService :
 
             AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
                 hasAudioFocus = false
-                wasPlayingBeforeAudioFocusLoss = player.isPlaying
+                wasPlayingBeforeAudioFocusLoss = shouldResumeAfterFocusLoss()
                 if (player.isPlaying) {
                     audioFocusDuckFactor = 0.2f
                     applyPrimaryVolume()
@@ -1827,12 +1827,20 @@ class MusicService :
         }
     }
 
+    private fun shouldResumeAfterFocusLoss(): Boolean {
+        val alreadyLost = lastAudioFocusState == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT ||
+            lastAudioFocusState == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK
+        return player.playWhenReady || (alreadyLost && wasPlayingBeforeAudioFocusLoss)
+    }
+
     private fun requestAudioFocus(): Boolean {
         if (hasAudioFocus) return true
 
         audioFocusRequest?.let { request ->
             val result = audioManager.requestAudioFocus(request)
             hasAudioFocus = result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+            // A fresh grant ends any earlier focus-loss state
+            if (hasAudioFocus) lastAudioFocusState = AudioManager.AUDIOFOCUS_GAIN
             return hasAudioFocus
         }
         return false
@@ -3748,7 +3756,7 @@ class MusicService :
         }
 
         // Final fallback
-        if (dataStore.get(AutoSkipNextOnErrorKey, false)) {
+        if (dataStore.get(AutoSkipNextOnErrorKey, true)) {
             Timber.tag(TAG).d("Auto-skipping to next track due to unrecoverable error")
             skipOnError()
         } else {
@@ -3856,6 +3864,9 @@ class MusicService :
         retryJob?.cancel()
         retryJob = scope.launch {
             try {
+                // Remember user intent before we pause for recovery
+                val resumeAfterRecovery = player.playWhenReady
+
                 // Pause playback immediately to stop the renderer
                 player.pause()
                 Timber.tag(TAG).d("Paused playback due to AudioTrack error")
@@ -3879,13 +3890,12 @@ class MusicService :
 
                     Timber.tag(TAG).d("Retrying playback for $mediaId after AudioTrack error")
 
-                    // Resume playback if it wasn't paused by user
-                    if (wasPlayingBeforeAudioFocusLoss) {
-                        delay(500) // Brief delay to allow renderer to be ready
-                        if (hasAudioFocus && playerInitialized.value) {
-                            if (castConnectionHandler?.isCasting?.value != true) {
-                                player.play()
-                            }
+                    // No delay here: STATE_READY cancels retryJob and would drop the resume
+                    if (resumeAfterRecovery && castConnectionHandler?.isCasting?.value != true) {
+                        if (requestAudioFocus()) {
+                            player.play()
+                        } else {
+                            wasPlayingBeforeAudioFocusLoss = true
                         }
                     }
                 } else {
@@ -4028,7 +4038,7 @@ class MusicService :
      * Handles final failure when all recovery attempts have been exhausted.
      */
     private fun handleFinalFailure() {
-        if (dataStore.get(AutoSkipNextOnErrorKey, false)) {
+        if (dataStore.get(AutoSkipNextOnErrorKey, true)) {
             Timber.tag(TAG).d("All recovery attempts exhausted, auto-skipping to next track")
             skipOnError()
         } else {
