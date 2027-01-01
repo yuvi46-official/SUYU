@@ -110,10 +110,7 @@ fun RandomizeGridItem(
         
         // Loading Indicator overlay
         Box(modifier = Modifier.alpha(loadingAlpha)) {
-            LoadingIndicator(
-                modifier = Modifier.size(48.dp),
-                color = MaterialTheme.colorScheme.onSecondaryContainer,
-            )
+            SuyuLoader(modifier = Modifier.size(48.dp))
         }
     }
 }

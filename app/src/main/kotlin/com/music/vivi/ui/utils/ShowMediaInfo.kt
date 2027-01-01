@@ -5,6 +5,7 @@
 
 package com.music.vivi.ui.utils
 
+import com.music.vivi.ui.component.SuyuLoader
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.text.format.Formatter
@@ -303,7 +304,7 @@ fun ShowMediaInfo(videoId: String) {
                                 .height(100.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            LoadingIndicator()
+                            SuyuLoader()
                         }
                     } else {
                         Text(

@@ -55,7 +55,6 @@ fun SuyuLoader(
     Box(
         modifier = modifier
             .size(48.dp)
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape)
     ) {
         Canvas(Modifier.fillMaxSize()) {
             val unit = size.minDimension / 100f

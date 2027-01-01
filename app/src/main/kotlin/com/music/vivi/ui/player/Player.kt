@@ -5,6 +5,7 @@
 
 package com.music.vivi.ui.player
 
+import com.music.vivi.ui.component.SuyuLoader
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -4356,7 +4357,7 @@ fun InlineLyricsView(
     ) {
         when {
             lyrics == null -> {
-                ContainedLoadingIndicator()
+                SuyuLoader()
             }
             lyrics == LyricsEntity.LYRICS_NOT_FOUND -> {
                 Column(

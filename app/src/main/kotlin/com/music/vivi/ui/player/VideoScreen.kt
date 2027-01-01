@@ -5,6 +5,7 @@
 
 package com.music.vivi.ui.player
 
+import com.music.vivi.ui.component.SuyuLoader
 import android.graphics.Color as AndroidColor
 import android.view.TextureView
 import android.view.ViewGroup
@@ -223,10 +224,7 @@ fun VideoScreen(
         )
 
         if (isLoading || !isVideoReady) {
-            LoadingIndicator(
-                color = Color.White,
-                modifier = Modifier.size(36.dp),
-            )
+            SuyuLoader(modifier = Modifier.size(36.dp))
         }
     }
 }

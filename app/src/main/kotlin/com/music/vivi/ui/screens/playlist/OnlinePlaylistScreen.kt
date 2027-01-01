@@ -5,6 +5,7 @@
 
 package com.music.vivi.ui.screens.playlist
 
+import com.music.vivi.ui.component.SuyuLoader
 import android.content.res.Configuration
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ContainedLoadingIndicator
@@ -573,7 +574,7 @@ fun OnlinePlaylistScreen(
                                     modifier = Modifier.fillMaxWidth().padding(16.dp),
                                     contentAlignment = Alignment.Center,
                                 ) {
-                                    ContainedLoadingIndicator()
+                                    SuyuLoader()
                                 }
                             }
                         }
@@ -649,7 +650,7 @@ fun OnlinePlaylistScreen(
                                 .padding(32.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            ContainedLoadingIndicator()
+                            SuyuLoader()
                         }
                     }
                 }
@@ -749,7 +750,7 @@ fun OnlinePlaylistScreen(
                                     .padding(16.dp),
                                 contentAlignment = Alignment.Center
                             ) {
-                                ContainedLoadingIndicator()
+                                SuyuLoader()
                             }
                         }
                     }

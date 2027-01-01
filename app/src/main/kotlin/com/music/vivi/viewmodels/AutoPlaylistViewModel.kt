@@ -5,6 +5,7 @@
 
 package com.music.vivi.viewmodels
 
+import com.music.vivi.utils.reportException
 import android.content.Context
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -81,12 +82,20 @@ constructor(
 
 
     fun refresh() {
+        if (_isRefreshing.value) return
+        _isRefreshing.value = true
         viewModelScope.launch(Dispatchers.IO) {
-            _isRefreshing.value = true
-            when (playlist) {
-                "liked" -> syncUtils.syncLikedSongsSuspend()
+            try {
+                when (playlist) {
+                    "liked" -> syncUtils.syncLikedSongsSuspend()
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                reportException(e)
+            } finally {
+                _isRefreshing.value = false
             }
-            _isRefreshing.value = false
         }
     }
 }

@@ -4,6 +4,7 @@
  */
 package com.music.vivi.ui.screens
 
+import com.music.vivi.ui.component.SuyuLoader
 import com.music.vivi.ui.component.SquircleShape
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
@@ -468,10 +469,7 @@ fun CommentSheet(
                                         .height(300.dp),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    LoadingIndicator(
-                                        modifier = Modifier.size(48.dp),
-                                        color = MaterialTheme.colorScheme.primary
-                                    )
+                                    SuyuLoader(modifier = Modifier.size(48.dp))
                                 }
                             }
                             isError -> {
@@ -583,10 +581,7 @@ fun CommentSheet(
                                                         .padding(vertical = 32.dp),
                                                     contentAlignment = Alignment.Center
                                                 ) {
-                                                    LoadingIndicator(
-                                                        modifier = Modifier.size(36.dp),
-                                                        color = MaterialTheme.colorScheme.primary
-                                                    )
+                                                    SuyuLoader(modifier = Modifier.size(36.dp))
                                                 }
                                             }
                                         }
@@ -722,10 +717,7 @@ fun CommentSheet(
                                                     .padding(16.dp),
                                                 contentAlignment = Alignment.Center
                                             ) {
-                                                LoadingIndicator(
-                                                    modifier = Modifier.size(32.dp),
-                                                    color = MaterialTheme.colorScheme.primary
-                                                )
+                                                SuyuLoader(modifier = Modifier.size(32.dp))
                                             }
                                         }
                                     }
@@ -872,10 +864,7 @@ fun CommentSheet(
                                 modifier = Modifier.size(36.dp),
                                 contentAlignment = Alignment.Center
                             ) {
-                                LoadingIndicator(
-                                    modifier = Modifier.size(24.dp),
-                                    color = MaterialTheme.colorScheme.primary
-                                )
+                                SuyuLoader(modifier = Modifier.size(24.dp))
                             }
                         } else {
                             Surface(

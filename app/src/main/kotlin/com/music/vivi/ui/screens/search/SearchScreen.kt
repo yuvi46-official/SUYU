@@ -5,6 +5,7 @@
 
 package com.music.vivi.ui.screens.search
 
+import com.music.vivi.ui.component.SuyuLoader
 import com.music.vivi.ui.component.SquircleShape
 import com.music.vivi.ui.component.SuyuRefreshIndicator
 import android.Manifest
@@ -545,7 +546,7 @@ fun SearchScreen(
                                                                 contentScale = ContentScale.Crop,
                                                                 loading = {
                                                                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                                                        LoadingIndicator()
+                                                                        SuyuLoader()
                                                                     }
                                                                 },
                                                                 modifier = Modifier

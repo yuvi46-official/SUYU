@@ -5,6 +5,7 @@
 
 package com.music.vivi.ui.screens.search
 
+import com.music.vivi.ui.component.SuyuLoader
 import com.music.vivi.ui.component.SquircleShape
 import android.Manifest
 import android.content.Intent
@@ -548,7 +549,7 @@ fun OnlineSearchResult(
                                     .padding(32.dp),
                                 contentAlignment = Alignment.Center
                             ) {
-                                LoadingIndicator()
+                                SuyuLoader()
                             }
                         }
                     }
@@ -571,7 +572,7 @@ fun OnlineSearchResult(
                                 .padding(64.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            LoadingIndicator()
+                            SuyuLoader()
                         }
                     }
                 }

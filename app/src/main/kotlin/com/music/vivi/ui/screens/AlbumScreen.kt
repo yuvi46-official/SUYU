@@ -5,6 +5,7 @@
 
 package com.music.vivi.ui.screens
 
+import com.music.vivi.ui.component.SuyuLoader
 import android.content.res.Configuration
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
@@ -1382,7 +1383,7 @@ fun AlbumScreen(
                         .padding(32.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    ContainedLoadingIndicator()
+                    SuyuLoader()
                 }
             }
         }

@@ -5,6 +5,7 @@
 
 package com.music.vivi.ui.screens.library
 
+import com.music.vivi.ui.component.SuyuRefreshIndicator
 import com.music.vivi.ui.component.SquircleShape
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -759,7 +760,13 @@ fun LibraryMixScreen(
         isRefreshing = isSyncing,
         onRefresh = { viewModel.forceRefresh() },
         state = pullRefreshState,
-        indicator = {},
+        indicator = {
+            SuyuRefreshIndicator(
+                state = pullRefreshState,
+                isRefreshing = isSyncing,
+                modifier = Modifier.align(Alignment.TopCenter),
+            )
+        },
         modifier = Modifier.fillMaxSize(),
     ) {
                 LazyVerticalGrid(
@@ -974,52 +981,6 @@ fun LibraryMixScreen(
                                         tint = MaterialTheme.colorScheme.onSecondaryContainer,
                                         modifier = Modifier.size(20.dp)
                                     )
-                                }
-                            }
-                        }
-
-                        item(
-                            key = "sync_progress",
-                            span = { GridItemSpan(maxLineSpan) },
-                            contentType = CONTENT_TYPE_HEADER,
-                        ) {
-                            val showProgress = isSyncing || pullRefreshState.distanceFraction > 0f
-                            AnimatedVisibility(
-                                visible = showProgress,
-                                enter = fadeIn() + expandVertically(),
-                                exit = fadeOut() + shrinkVertically()
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(horizontal = 16.dp, vertical = 6.dp)
-                                ) {
-                                    val percent = if (isSyncing) 100 else (pullRefreshState.distanceFraction.coerceIn(0f, 1f) * 100).toInt()
-                                    Text(
-                                        text = "${stringResource(R.string.syncing)} $percent%",
-                                        style = MaterialTheme.typography.labelMedium,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = MaterialTheme.colorScheme.primary,
-                                        maxLines = 1
-                                    )
-                                    if (isSyncing) {
-                                        LinearProgressIndicator(
-                                            strokeCap = StrokeCap.Round,
-                                            modifier = Modifier
-                                                .weight(1f)
-                                                .height(4.dp)
-                                        )
-                                    } else {
-                                        LinearProgressIndicator(
-                                            progress = { pullRefreshState.distanceFraction.coerceIn(0f, 1f) },
-                                            strokeCap = StrokeCap.Round,
-                                            modifier = Modifier
-                                                .weight(1f)
-                                                .height(4.dp)
-                                        )
-                                    }
                                 }
                             }
                         }

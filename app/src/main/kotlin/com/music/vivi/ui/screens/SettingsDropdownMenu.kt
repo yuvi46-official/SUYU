@@ -4,6 +4,7 @@
  */
 package com.music.vivi.ui.screens
 
+import com.music.vivi.ui.component.SuyuLoader
 import android.content.Intent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -162,7 +163,7 @@ fun SettingsDropdownMenu(
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         if (isSyncing) {
-                            LoadingIndicator(modifier = Modifier.size(22.dp))
+                            SuyuLoader(modifier = Modifier.size(22.dp))
                         } else {
                             Icon(
                                 painter = painterResource(R.drawable.sync),

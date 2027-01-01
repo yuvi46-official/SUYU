@@ -5,6 +5,7 @@
 
 package com.music.vivi.ui.screens.settings
 
+import com.music.vivi.ui.component.SuyuLoader
 import com.music.vivi.ui.component.SquircleShape
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
@@ -128,10 +129,7 @@ fun RepairScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         if (isRepairing) {
-                            LoadingIndicator(
-                                modifier = Modifier.size(38.dp),
-                                color = MaterialTheme.colorScheme.primary
-                            )
+                            SuyuLoader(modifier = Modifier.size(38.dp))
                         } else if (isCompleted) {
                             Icon(
                                 painter = painterResource(R.drawable.check),
@@ -283,10 +281,7 @@ fun RepairScreen(
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            LoadingIndicator(
-                                modifier = Modifier.size(18.dp),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-                            )
+                            SuyuLoader(modifier = Modifier.size(18.dp))
                             Text(
                                 text = stringResource(R.string.repairing_in_progress),
                                 style = MaterialTheme.typography.labelLarge,
