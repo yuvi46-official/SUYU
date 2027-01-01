@@ -315,7 +315,6 @@ fun SetupWizardScreen(
             confirmButton = {
                 TextButton(onClick = {
                     showTerms = false
-                    askSuyuLogin = true
                     startPermissions = true
                 }) { Text("Continue") }
             }
@@ -406,6 +405,7 @@ fun SetupWizardScreen(
         ).any { (pkg, cls) ->
             runCatching { context.startActivity(Intent().setClassName(pkg, cls)) }.isSuccess
         }
+        askSuyuLogin = true
     }
 
     val installThenAutostart = rememberLauncherForActivityResult(
@@ -460,7 +460,10 @@ fun SetupWizardScreen(
                         Uri.parse("package:${context.packageName}")
                     )
                 )
-            }.onFailure { openAppSettings() }
+            }.onFailure {
+                openAppSettings()
+                askSuyuLogin = true
+            }
         }
     }
 
@@ -473,6 +476,8 @@ fun SetupWizardScreen(
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) add(Manifest.permission.POST_NOTIFICATIONS)
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) add(Manifest.permission.BLUETOOTH_CONNECT)
                 add(Manifest.permission.RECORD_AUDIO)
+                if (Build.VERSION.SDK_INT <= 32) add(Manifest.permission.READ_EXTERNAL_STORAGE)
+                if (Build.VERSION.SDK_INT <= 28) add(Manifest.permission.WRITE_EXTERNAL_STORAGE)
                 if (Build.VERSION.SDK_INT >= 36) add("android.permission.ACCESS_LOCAL_NETWORK")
             }.toTypedArray()
         )
