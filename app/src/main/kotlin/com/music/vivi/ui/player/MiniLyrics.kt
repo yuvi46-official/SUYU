@@ -97,7 +97,7 @@ fun MiniLyrics(
 
     val line = when {
         synced -> lines.getOrNull(index)?.text ?: "\u266A"
-        available -> text!!.lines().firstOrNull { it.isNotBlank() }.orEmpty()
+        available -> LyricsUtils.removeCredits(text!!.lines().filter { it.isNotBlank() }) { it }.firstOrNull().orEmpty()
         text == LyricsEntity.LYRICS_NOT_FOUND -> "Lyrics not found"
         else -> "\u266A"
     }

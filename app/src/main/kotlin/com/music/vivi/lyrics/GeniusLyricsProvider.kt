@@ -102,7 +102,7 @@ object GeniusLyricsProvider : LyricsProvider {
             val titleMatches = normTitle.isNotBlank() && (title == normTitle || title.contains(normTitle) || normTitle.contains(title))
             val artistMatches = normArtist.isNotBlank() && (artist == normArtist || artist.contains(normArtist) || normArtist.contains(artist))
 
-            if (!titleMatches && !artistMatches) continue
+            if (!titleMatches) continue
 
             if (title == normTitle) score += 50
             else if (titleMatches) score += 25
@@ -125,30 +125,24 @@ object GeniusLyricsProvider : LyricsProvider {
     }
 
     private fun parseLyricsFromHtml(html: String): String {
-        val containerRegex = Regex("""<div[^>]*data-lyrics-container="true"[^>]*>(.*?)</div>""", RegexOption.DOT_MATCHES_ALL)
-        var matches = containerRegex.findAll(html).toList()
-        if (matches.isEmpty()) {
-            val legacyRegex = Regex("""<div[^>]*class="[^"]*lyrics[^"]*"[^>]*>(.*?)</div>""", RegexOption.DOT_MATCHES_ALL)
-            matches = legacyRegex.findAll(html).toList()
+        // Header (contributors, translations, description) lyrics nahi hai, pehle hatao
+        var page = html.replace(Regex("""<(script|style)[^>]*>.*?</\1>""", RegexOption.DOT_MATCHES_ALL), "")
+        val excluded = Regex("""<div\b[^>]*data-exclude-from-selection="true"[^>]*>""")
+        while (true) {
+            val match = excluded.find(page) ?: break
+            page = page.removeRange(match.range.first, divEnd(page, match.range.first))
         }
-        if (matches.isEmpty()) return ""
 
         val sb = StringBuilder()
-        for (match in matches) {
-            var content = match.groupValues[1]
-            // Remove scripts and styles
-            content = content.replace(Regex("""<(script|style)[^>]*>.*?</\1>""", RegexOption.DOT_MATCHES_ALL), "")
-            // Convert <br> and <p> to newlines
-            content = content.replace(Regex("""<br\s*/?>""", RegexOption.IGNORE_CASE), "\n")
-            content = content.replace(Regex("""</p>""", RegexOption.IGNORE_CASE), "\n\n")
-            // Strip remaining tags
-            content = content.replace(Regex("""<[^>]+>"""), "")
-            // Unescape HTML entities
-            content = decodeEntities(content)
-            sb.append(content).append("\n")
+        Regex("""<div\b[^>]*data-lyrics-container="true"[^>]*>""").findAll(page).forEach { match ->
+            val content = page.substring(match.range.last + 1, divEnd(page, match.range.first))
+                .replace(Regex("""<br\s*/?>""", RegexOption.IGNORE_CASE), "\n")
+                .replace(Regex("""</p>""", RegexOption.IGNORE_CASE), "\n\n")
+                .replace(Regex("""<[^>]+>"""), "")
+            sb.append(decodeEntities(content)).append("\n")
         }
 
-        return sb.toString()
+        val lines = sb.toString()
             .replace('\u00A0', ' ')
             .replace('\u200B', ' ')
             .replace('\uFEFF', ' ')
@@ -157,7 +151,17 @@ object GeniusLyricsProvider : LyricsProvider {
             .lines()
             .map { it.trim() }
             .filter { it.isNotBlank() }
-            .joinToString("\n")
+        return LyricsUtils.removeCredits(lines) { it }.joinToString("\n")
+    }
+
+    // Andar wale div gin kar sahi closing tag dhoondo
+    private fun divEnd(html: String, start: Int): Int {
+        var depth = 0
+        for (tag in Regex("""<(/?)div\b[^>]*>""").findAll(html, start)) {
+            if (tag.groupValues[1] == "/") depth-- else depth++
+            if (depth == 0) return tag.range.last + 1
+        }
+        return html.length
     }
 
     private fun decodeEntities(text: String): String {

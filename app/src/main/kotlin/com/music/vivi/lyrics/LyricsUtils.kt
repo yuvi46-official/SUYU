@@ -387,11 +387,18 @@ object LyricsUtils {
         RegexOption.IGNORE_CASE
     )
 
+    // Section ke naam aur website ka kachra, ye lyrics nahi hain
+    private val JUNK_LINE_REGEX = Regex(
+        "^\\s*(?:\\[[^\\]]*]|\\d+\\s*Contributors?.*|\\d*\\s*Embed|You might also like|.*Read More|See .+ LiveGet tickets.*)\\s*$",
+        RegexOption.IGNORE_CASE
+    )
+
     fun <T> removeCredits(items: List<T>, text: (T) -> String): List<T> =
         items.filterIndexed { index, item ->
             val line = text(item)
             val nearEdge = index < 6 || index >= items.size - 6
-            !CREDIT_LINE_REGEX.containsMatchIn(line) &&
+            !JUNK_LINE_REGEX.matches(line) &&
+                !CREDIT_LINE_REGEX.containsMatchIn(line) &&
                 !(nearEdge && CREDIT_EDGE_REGEX.containsMatchIn(line))
         }
 
