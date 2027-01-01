@@ -17,7 +17,7 @@ jobs:
       version_name: ${{ steps.version_info.outputs.version_name }}
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           ref: alphav2
 
@@ -71,7 +71,7 @@ jobs:
 
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           ref: alphav2
           submodules: recursive
@@ -83,7 +83,7 @@ jobs:
           distribution: 'temurin'
 
       - name: Set Up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v5
         with:
           cache-disabled: true
 
@@ -131,7 +131,7 @@ jobs:
           cp "${{ steps.sign_apk.outputs.signedFile }}" staged_artifact/${{ matrix.artifactFile }}
 
       - name: Upload Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: apk-${{ matrix.flavor }}
           path: staged_artifact/${{ matrix.artifactFile }}
@@ -144,7 +144,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           ref: alphav2
 

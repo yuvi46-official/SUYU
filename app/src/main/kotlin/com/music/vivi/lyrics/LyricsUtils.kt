@@ -371,10 +371,29 @@ object LyricsUtils {
         }
     }
 
+    private const val CREDIT_ROLE =
+        "(?:lyrics|lyricist|composer|composed|music director|music label|music|singers?|vocals?|artists?|featuring|album|song|track|movie|film|producer|produced|label|written|arranged|programmed|mixed|mastered)(?:\\(s\\))?"
+    private const val CREDIT_ROLES = "$CREDIT_ROLE(?:\\s*(?:&|and|,|/)\\s*$CREDIT_ROLE)*"
+
+    // "Role: name" - removed anywhere
     private val CREDIT_LINE_REGEX = Regex(
-        "^\\s*((lyrics|lyricist|composer|composed|music|singers?|artists?|album|producer|produced|label|written|arranged|mixed|mastered)(\\s+by)?\\s*[:：]|(作词|作曲|编曲|制作人)\\s*[:：])",
+        "^[^\\p{L}\\p{N}]*(?:$CREDIT_ROLES(?:\\s+by)?|作词|作曲|编曲|制作人|监制|混音|母带|演唱|专辑|词|曲|OP|SP)\\s*[:：]",
         RegexOption.IGNORE_CASE
     )
+
+    // "Composed by name" / "Singer - name" - removed only near start or end
+    private val CREDIT_EDGE_REGEX = Regex(
+        "^[^\\p{L}\\p{N}]*$CREDIT_ROLES(?:\\s+by\\s+|\\s*[-–—]\\s+)\\S",
+        RegexOption.IGNORE_CASE
+    )
+
+    fun <T> removeCredits(items: List<T>, text: (T) -> String): List<T> =
+        items.filterIndexed { index, item ->
+            val line = text(item)
+            val nearEdge = index < 6 || index >= items.size - 6
+            !CREDIT_LINE_REGEX.containsMatchIn(line) &&
+                !(nearEdge && CREDIT_EDGE_REGEX.containsMatchIn(line))
+        }
 
     fun parseLyrics(lyrics: String): List<LyricsEntry> {
         // Unescape JSON string if needed
@@ -405,7 +424,7 @@ object LyricsUtils {
         } else {
             parseStandardLyrics(lines)
         }
-        return entries.filterNot { CREDIT_LINE_REGEX.containsMatchIn(it.text) }
+        return removeCredits(entries) { it.text }
     }
     
     /**

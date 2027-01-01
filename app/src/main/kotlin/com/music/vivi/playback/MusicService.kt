@@ -1663,15 +1663,13 @@ class MusicService :
         val silenceProcessor = SilenceDetectorAudioProcessor { handleLongSilenceDetected() }
 
         // Set initial state
-        runBlocking {
+        run {
             val skipSilence = dataStore.get(SkipSilenceKey, false)
             val instantSkip = dataStore.get(SkipSilenceInstantKey, false)
             silenceProcessor.instantModeEnabled = skipSilence && instantSkip
         }
 
-        val useAudioTrackParams = runBlocking {
-            dataStore.get(AudioTrackPlaybackParamsKey, true)
-        }
+        val useAudioTrackParams = dataStore.get(AudioTrackPlaybackParamsKey, true)
 
         val player = ExoPlayer.Builder(this)
             .setMediaSourceFactory(createMediaSourceFactory())
@@ -1692,7 +1690,7 @@ class MusicService :
             // buffered audio instead of ending in an underrun glitch.
             .setLoadControl(
                 run {
-                    val adaptive = runBlocking { dataStore.get(AdaptiveNetworkStreamingKey, true) }
+                    val adaptive = dataStore.get(AdaptiveNetworkStreamingKey, true)
                     val profile = if (adaptive) getSystemService<ConnectivityManager>()?.let(NetworkStreamingProfile::current) else null
                     DefaultLoadControl.Builder()
                         .setBufferDurationsMs(
@@ -1709,7 +1707,7 @@ class MusicService :
         playerEqualizerProcessors[player] = eqProcessor
 
         player.apply {
-                runBlocking {
+                run {
                     volume = if (isMuted.value) 0f else dataStore.get(PlayerVolumeKey, 1f).coerceIn(0f, 1f)
                     val offload = dataStore.get(AudioOffload, false)
                     val crossfade = dataStore.get(CrossfadeEnabledKey, false)
@@ -3010,7 +3008,7 @@ class MusicService :
                 scope.launch(Dispatchers.IO) { markCachedIfFullyDownloaded(finishedMediaId) }
             }
 
-            val repeatMode = runBlocking { dataStore.get(RepeatModeKey, REPEAT_MODE_OFF) }
+            val repeatMode = dataStore.get(RepeatModeKey, REPEAT_MODE_OFF)
             if (repeatMode == REPEAT_MODE_ONE &&
                 previousMediaItemIndex != C.INDEX_UNSET &&
                 previousMediaItemIndex != player.currentMediaItemIndex) {
@@ -3281,7 +3279,7 @@ class MusicService :
 
         // Force Repeat All if the player ignored it and ended playback
         if (playbackState == Player.STATE_ENDED) {
-            val repeatMode = runBlocking { dataStore.get(RepeatModeKey, REPEAT_MODE_OFF) }
+            val repeatMode = dataStore.get(RepeatModeKey, REPEAT_MODE_OFF)
             if (repeatMode == REPEAT_MODE_ALL && player.mediaItemCount > 0) {
                 player.seekTo(0, 0)
                 player.prepare()
@@ -3871,9 +3869,22 @@ class MusicService :
                 player.pause()
                 Timber.tag(TAG).d("Paused playback due to AudioTrack error")
 
+                var userChangedPlayback = false
+                val playbackListener = object : Player.Listener {
+                    override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+                        userChangedPlayback = true
+                    }
+                }
+                player.addListener(playbackListener)
+
                 // Wait longer for audio renderer to settle before retry
                 // This prevents the renderer from continuing to fail in a loop
-                delay(RETRY_DELAY_MS * 3) // 3 seconds instead of 1 second
+                val recoveryPlayer = player
+                try {
+                    delay(RETRY_DELAY_MS * 3) // 3 seconds instead of 1 second
+                } finally {
+                    recoveryPlayer.removeListener(playbackListener)
+                }
 
                 // Check if player is still initialized before attempting recovery
                 if (!playerInitialized.value) {
@@ -3891,7 +3902,7 @@ class MusicService :
                     Timber.tag(TAG).d("Retrying playback for $mediaId after AudioTrack error")
 
                     // No delay here: STATE_READY cancels retryJob and would drop the resume
-                    if (resumeAfterRecovery && castConnectionHandler?.isCasting?.value != true) {
+                    if (resumeAfterRecovery && !userChangedPlayback && castConnectionHandler?.isCasting?.value != true) {
                         if (requestAudioFocus()) {
                             player.play()
                         } else {
@@ -4908,7 +4919,7 @@ class MusicService :
 
         // Preserve player state before creating the secondary player
         // Use runBlocking to ensure we get the correct state from DataStore
-        val savedRepeatMode = runBlocking { dataStore.get(RepeatModeKey, REPEAT_MODE_OFF) }
+        val savedRepeatMode = dataStore.get(RepeatModeKey, REPEAT_MODE_OFF)
         val savedShuffleEnabled = player.shuffleModeEnabled
 
         val targetIndex = when {
@@ -5061,7 +5072,7 @@ class MusicService :
         if (isCrossfading) return
         if (targetIndex < 0 || targetIndex >= player.mediaItemCount) return
 
-        val savedRepeatMode = runBlocking { dataStore.get(RepeatModeKey, REPEAT_MODE_OFF) }
+        val savedRepeatMode = dataStore.get(RepeatModeKey, REPEAT_MODE_OFF)
         val savedShuffleEnabled = player.shuffleModeEnabled
 
         secondaryPlayer = createExoPlayer()
@@ -5133,7 +5144,7 @@ class MusicService :
             return false
         }
 
-        val savedRepeatMode = runBlocking { dataStore.get(RepeatModeKey, REPEAT_MODE_OFF) }
+        val savedRepeatMode = dataStore.get(RepeatModeKey, REPEAT_MODE_OFF)
         val targetIndex = if (status.mediaItemIndex > 0) status.mediaItemIndex else 0
 
         // If the new queue is actually the same items as the current queue,
@@ -5209,7 +5220,7 @@ class MusicService :
             return false
         }
 
-        val savedRepeatMode = runBlocking { dataStore.get(RepeatModeKey, REPEAT_MODE_OFF) }
+        val savedRepeatMode = dataStore.get(RepeatModeKey, REPEAT_MODE_OFF)
 
         secondaryPlayer = createExoPlayer()
         val secPlayer = secondaryPlayer!!

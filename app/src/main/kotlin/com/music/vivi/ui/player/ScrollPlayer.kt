@@ -140,7 +140,7 @@ private fun rememberPlayerLyrics(): PlayerLyrics {
                 false, true, LyricsUtils.parseLyrics(text).filter { it.text.isNotBlank() }
             )
             else -> PlayerLyrics(
-                false, false, text.lines().filter { it.isNotBlank() }.map { LyricsEntry(0L, it) }
+                false, false, LyricsUtils.removeCredits(text.lines().filter { it.isNotBlank() }) { it }.map { LyricsEntry(0L, it) }
             )
         }
     }
@@ -525,7 +525,7 @@ fun FullLyricsScreen(
     var dragPosition by remember { mutableStateOf<Float?>(null) }
     val style by rememberEnumPreference(LyricsScreenStyleKey, LyricsScreenStyle.M3E)
 
-    val showTitle by rememberPreference(ShowLyricsTitleKey, true)
+    val showTitle by rememberPreference(ShowLyricsTitleKey, false)
 
     BackHandler(onBack = onDismiss)
 

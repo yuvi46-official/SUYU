@@ -353,6 +353,9 @@ Configuration.Provider {
         androidx.work.WorkManager.getInstance(this).cancelUniqueWork("NewReleaseCheckWork")
 
         applicationScope.launch(Dispatchers.IO) {
+            dataStore.data.collect { com.music.vivi.utils.cachedPreferences = it }
+        }
+        applicationScope.launch(Dispatchers.IO) {
             dataStore.data
                 .map { it[DataSaverKey] ?: false }
                 .distinctUntilChanged()

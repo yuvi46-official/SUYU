@@ -245,9 +245,10 @@ val MIGRATION_1_2 =
             val playlistSongMaps = mutableListOf<PlaylistSongMap>()
             db.query("SELECT * FROM playlist_song".toSQLiteQuery()).use { cursor ->
                 while (cursor.moveToNext()) {
+                    val newPlaylistId = playlistMap[cursor.getInt(1)] ?: continue
                     playlistSongMaps.add(
                         PlaylistSongMap(
-                            playlistId = playlistMap[cursor.getInt(1)]!!,
+                            playlistId = newPlaylistId,
                             songId = cursor.getString(2),
                             position = cursor.getInt(3),
                         ),
@@ -257,10 +258,9 @@ val MIGRATION_1_2 =
             playlistSongMaps.sortBy { it.position }
             val playlistSongCount = mutableMapOf<String, Int>()
             playlistSongMaps.map { map ->
-                if (map.playlistId !in playlistSongCount) playlistSongCount[map.playlistId] = 0
-                map.copy(position = playlistSongCount[map.playlistId]!!).also {
-                    playlistSongCount[map.playlistId] = playlistSongCount[map.playlistId]!! + 1
-                }
+                val position = playlistSongCount[map.playlistId] ?: 0
+                playlistSongCount[map.playlistId] = position + 1
+                map.copy(position = position)
             }
             val songs = mutableListOf<OldSongEntity>()
             val songArtistMaps = mutableListOf<SongArtistMap>()
@@ -279,13 +279,15 @@ val MIGRATION_1_2 =
                                 .atZone(ZoneOffset.UTC).toLocalDateTime(),
                         ),
                     )
-                    songArtistMaps.add(
-                        SongArtistMap(
-                            songId = songId,
-                            artistId = artistMap[cursor.getInt(2)]!!,
-                            position = 0,
-                        ),
-                    )
+                    artistMap[cursor.getInt(2)]?.let { newArtistId ->
+                        songArtistMaps.add(
+                            SongArtistMap(
+                                songId = songId,
+                                artistId = newArtistId,
+                                position = 0,
+                            ),
+                        )
+                    }
                 }
             }
             db.execSQL("DROP TABLE IF EXISTS song")

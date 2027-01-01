@@ -216,7 +216,7 @@ fun AppearanceSettings(
         LyricsScreenStyleKey,
         defaultValue = LyricsScreenStyle.M3E
     )
-    val (showLyricsTitle, onShowLyricsTitleChange) = rememberPreference(ShowLyricsTitleKey, defaultValue = true)
+    val (showLyricsTitle, onShowLyricsTitleChange) = rememberPreference(ShowLyricsTitleKey, defaultValue = false)
     var showLyricsScreenStyleDialog by rememberSaveable { mutableStateOf(false) }
     val lyricsScreenStyleName: (LyricsScreenStyle) -> String = {
         when (it) {

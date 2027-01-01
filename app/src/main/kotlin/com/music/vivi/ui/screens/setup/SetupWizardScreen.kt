@@ -408,12 +408,39 @@ fun SetupWizardScreen(
         }
     }
 
-    // battery wala dialog band hone ke baad autostart
+    val installThenAutostart = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) {
+        openAutostart()
+    }
+
+    fun askInstall() {
+        val declared = context.packageManager
+            .getPackageInfo(context.packageName, PackageManager.GET_PERMISSIONS)
+            .requestedPermissions
+            ?.contains(Manifest.permission.REQUEST_INSTALL_PACKAGES) == true
+        if (declared && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+            !context.packageManager.canRequestPackageInstalls()
+        ) {
+            runCatching {
+                installThenAutostart.launch(
+                    Intent(
+                        Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        Uri.parse("package:${context.packageName}")
+                    )
+                )
+            }.onFailure { openAutostart() }
+        } else {
+            openAutostart()
+        }
+    }
+
+    // battery wala dialog band hone ke baad install permission, phir autostart
     val batteryLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()
     ) {
         batteryAllowed = batteryIgnored()
-        openAutostart()
+        askInstall()
     }
 
     val allLauncher = rememberLauncherForActivityResult(
@@ -424,7 +451,7 @@ fun SetupWizardScreen(
         bluetoothAllowed = bluetoothGranted()
         micAllowed = granted(Manifest.permission.RECORD_AUDIO)
         if (batteryIgnored()) {
-            openAutostart()
+            askInstall()
         } else {
             runCatching {
                 batteryLauncher.launch(
@@ -446,6 +473,7 @@ fun SetupWizardScreen(
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) add(Manifest.permission.POST_NOTIFICATIONS)
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) add(Manifest.permission.BLUETOOTH_CONNECT)
                 add(Manifest.permission.RECORD_AUDIO)
+                if (Build.VERSION.SDK_INT >= 36) add("android.permission.ACCESS_LOCAL_NETWORK")
             }.toTypedArray()
         )
     }

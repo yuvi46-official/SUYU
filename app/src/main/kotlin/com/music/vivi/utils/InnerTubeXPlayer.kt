@@ -447,7 +447,7 @@ object InnerTubeXPlayer {
             AudioQuality.LOW -> InnerTubeXAudioQuality.LOW
             AudioQuality.AUTO -> {
                 val adaptive = applicationContext?.let {
-                    kotlinx.coroutines.runBlocking { it.dataStore.get(AdaptiveNetworkStreamingKey, true) }
+                    it.dataStore.get(AdaptiveNetworkStreamingKey, true)
                 } == true
                 if (adaptive) NetworkStreamingProfile.current(connectivityManager).autoQuality else InnerTubeXAudioQuality.AUTO
             }

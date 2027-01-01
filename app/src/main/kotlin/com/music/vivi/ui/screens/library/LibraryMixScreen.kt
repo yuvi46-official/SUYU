@@ -160,7 +160,7 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 
-enum class LibraryFilterType { ALL, ARTIST, ALBUM, PLAYLIST }
+enum class LibraryFilterType { ALL, PLAYLIST, ALBUM, ARTIST }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -1317,9 +1317,9 @@ fun LibraryMixScreen(
                     if (activeFilter == LibraryFilterType.ALL && searchQuery.isEmpty() && isGridView.value) {
                         val rowItemWidth = if (gridItemSize == GridItemSize.BIG) GridThumbnailHeight + 24.dp else SmallGridThumbnailHeight + 24.dp
                         listOf(
-                            Triple(LibraryFilterType.ARTIST, R.string.artists, finalFilteredItems.filterIsInstance<Artist>()),
+                            Triple(LibraryFilterType.PLAYLIST, R.string.playlists, finalFilteredItems.filterIsInstance<Playlist>()),
                             Triple(LibraryFilterType.ALBUM, R.string.albums, finalFilteredItems.filterIsInstance<Album>()),
-                            Triple(LibraryFilterType.PLAYLIST, R.string.playlists, finalFilteredItems.filterIsInstance<Playlist>())
+                            Triple(LibraryFilterType.ARTIST, R.string.artists, finalFilteredItems.filterIsInstance<Artist>())
                         ).forEach { (targetFilter, titleRes, sectionItems) ->
                             if (sectionItems.isNotEmpty()) {
                                 item(

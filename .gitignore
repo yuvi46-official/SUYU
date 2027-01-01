@@ -109,3 +109,4 @@ app/src/main/cpp/vibrafp/third_party/.build-fftw/
 # backup files
 *.bak
 *.bak-*
+.backup/

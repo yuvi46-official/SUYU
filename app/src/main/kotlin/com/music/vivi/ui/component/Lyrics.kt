@@ -382,7 +382,7 @@ fun Lyrics(
                 listOf(LyricsEntry.HEAD_LYRICS_ENTRY) + it
             }
         } else {
-            lyrics.lines().mapIndexed { index, line ->
+            LyricsUtils.removeCredits(lyrics.lines()) { it }.mapIndexed { index, line ->
                 LyricsEntry(index * 100L, line)
             }
         }

@@ -34,13 +34,15 @@ val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "se
 internal var cachedPreferences: Preferences? = null
 
 operator fun <T> DataStore<Preferences>.get(key: Preferences.Key<T>): T? =
-    cachedPreferences?.get(key) ?: runBlocking(Dispatchers.IO) {
-        try {
-            kotlinx.coroutines.withTimeoutOrNull(1500) {
-                data.first().also { cachedPreferences = it }[key]
+    cachedPreferences.let { cached ->
+        if (cached != null) cached[key] else runBlocking(Dispatchers.IO) {
+            try {
+                kotlinx.coroutines.withTimeoutOrNull(1500) {
+                    data.first().also { cachedPreferences = it }[key]
+                }
+            } catch (e: Exception) {
+                null
             }
-        } catch (e: Exception) {
-            null
         }
     }
 
@@ -48,13 +50,15 @@ fun <T> DataStore<Preferences>.get(
     key: Preferences.Key<T>,
     defaultValue: T,
 ): T =
-    cachedPreferences?.get(key) ?: runBlocking(Dispatchers.IO) {
-        try {
-            kotlinx.coroutines.withTimeoutOrNull(1500) {
-                data.first().also { cachedPreferences = it }[key]
-            } ?: defaultValue
-        } catch (e: Exception) {
-            defaultValue
+    cachedPreferences.let { cached ->
+        if (cached != null) cached[key] ?: defaultValue else runBlocking(Dispatchers.IO) {
+            try {
+                kotlinx.coroutines.withTimeoutOrNull(1500) {
+                    data.first().also { cachedPreferences = it }[key]
+                } ?: defaultValue
+            } catch (e: Exception) {
+                defaultValue
+            }
         }
     }
 
