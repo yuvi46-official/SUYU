@@ -2894,6 +2894,8 @@ fun BottomSheetPlayer(
         val screenHeight = LocalConfiguration.current.screenHeightDp.dp
         val bottomActionSpacer = if (screenHeight < 720.dp) 16.dp else if (screenHeight < 800.dp) 24.dp else 36.dp
 
+        val showLyricsOnTitle by rememberPreference(com.music.vivi.constants.ShowLyricsTitleKey, false)
+
         if (isOldPlayerPortrait) {
             val isCompact = !useNewPlayerDesign && (showInlineLyrics || showInlineQueue)
             Column(
@@ -2910,6 +2912,7 @@ fun BottomSheetPlayer(
                 ) {
                     if (!isCompact) {
                         MiniLyrics(
+                            visible = showLyricsOnTitle,
                             mediaMetadata = mediaMetadata,
                             positionProvider = { sliderPosition ?: effectivePosition },
                             color = TextBackgroundColor,
@@ -2919,7 +2922,7 @@ fun BottomSheetPlayer(
                             },
                             modifier = Modifier.padding(horizontal = PlayerHorizontalPadding)
                         )
-                        Spacer(Modifier.height(8.dp))
+                        if (showLyricsOnTitle) Spacer(Modifier.height(8.dp))
                         trackInfoContent()
                         Spacer(Modifier.height(trackInfoSpacerHeight))
                     }

@@ -47,6 +47,7 @@ fun MiniLyrics(
     color: Color,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    visible: Boolean = true,
 ) {
     val playerConnection = LocalPlayerConnection.current ?: return
     val database = LocalDatabase.current
@@ -75,6 +76,9 @@ fun MiniLyrics(
             }
         }
     }
+
+    // Lyrics fetch upar hota rahe, sirf line chhupti hai
+    if (!visible) return
 
     val available = !text.isNullOrBlank() && text != LyricsEntity.LYRICS_NOT_FOUND
     val synced = available && text!!.startsWith("[")

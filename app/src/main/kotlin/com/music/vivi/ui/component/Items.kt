@@ -735,7 +735,7 @@ fun ArtistListItem(
     shape: Shape = RectangleShape,
 ) = ListItem(
     title = artist.artist.name,
-    subtitle = pluralStringResource(R.plurals.n_song, artist.songCount, artist.songCount),
+    subtitle = if (artist.songCount > 0) pluralStringResource(R.plurals.n_song, artist.songCount, artist.songCount) else stringResource(R.string.artist),
     badges = badges,
     thumbnailContent = {
         AsyncImage(
@@ -770,7 +770,7 @@ fun ArtistGridItem(
     fillMaxWidth: Boolean = false,
 ) = GridItem(
     title = artist.artist.name,
-    subtitle = pluralStringResource(R.plurals.n_song, artist.songCount, artist.songCount),
+    subtitle = if (artist.songCount > 0) pluralStringResource(R.plurals.n_song, artist.songCount, artist.songCount) else stringResource(R.string.artist),
     badges = badges,
     thumbnailContent = {
         AsyncImage(

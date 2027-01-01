@@ -1,5 +1,7 @@
 package com.music.vivi.ui.player.lyricsanimation
 
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.nativeCanvas
 import com.music.vivi.ui.component.SquircleShape
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.Density
@@ -138,92 +140,27 @@ fun InstrumentalCookieIndicator(
                     alpha = lineAlpha * swell
                 }
                 .drawBehind {
-                    val now = clock.value
                     val totalSpan = (untilMs - timeMs).coerceAtLeast(1L).toFloat()
-                    val elapsedMs = (now - timeMs).coerceIn(0L, totalSpan.toLong()).toFloat()
-
+                    val elapsedMs = (clock.value - timeMs).toFloat().coerceIn(0f, totalSpan)
+                    // Shuru me aate, aakhir me gayab hote floating notes
                     val tailMs = (totalSpan * TAIL_FRACTION).coerceIn(MIN_TAIL_MS, MAX_TAIL_MS)
-                    val activeSpanMs = (totalSpan - tailMs).coerceAtLeast(1f)
-                    val phaseDurationMs = activeSpanMs / COOKIE_COUNT.toFloat()
-
-                    // Exit cue during the final tail window right before vocals resume
-                    val inTail = elapsedMs >= activeSpanMs
-                    val tailProgress = if (inTail) {
-                        ((elapsedMs - activeSpanMs) / tailMs).coerceIn(0f, 1f)
-                    } else {
-                        0f
+                    val fade = (elapsedMs / 400f).coerceIn(0f, 1f) *
+                        ((totalSpan - elapsedMs) / tailMs).coerceIn(0f, 1f)
+                    val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                        textSize = 30.dp.toPx()
+                        textAlign = android.graphics.Paint.Align.CENTER
                     }
-
-                    val exitScale = if (inTail) {
-                        if (tailProgress < 0.25f) {
-                            1f + 0.08f * (tailProgress / 0.25f)
-                        } else {
-                            val down = ((tailProgress - 0.25f) / 0.75f).coerceIn(0f, 1f)
-                            1.08f * (1f - down * down * (3f - 2f * down))
-                        }
-                    } else {
-                        1f
-                    }
-                    val exitAlpha = if (inTail) {
-                        val down = ((tailProgress - 0.2f) / 0.8f).coerceIn(0f, 1f)
-                        1f - down
-                    } else {
-                        1f
-                    }
-
-                    // Continuous, uninterrupted rotation rhythm throughout the break (never stops or stutters)
-                    val rotationPeriodMs = phaseDurationMs.coerceIn(MIN_ROTATION_PERIOD_MS, MAX_ROTATION_PERIOD_MS)
-                    val continuousRhythmRotation = (elapsedMs / rotationPeriodMs) * 360f
-
-                    val radius = COOKIE_SIZE.toPx() / 2f
                     val stride = (COOKIE_SIZE + COOKIE_GAP).toPx()
-
-                    val baseCookiePath = CookiePolygonCache.path
-                    val matrix = Matrix()
-                    val transformedAndroidPath = AndroidPath()
-
-                    for (index in 0 until COOKIE_COUNT) {
-                        val phaseStart = index * phaseDurationMs
-
-                        if (elapsedMs < phaseStart) {
-                            // This cookie has not appeared yet
-                            continue
-                        }
-
-                        // Dynamic entry: pops in with spring bounce and immediately joins the ongoing rhythm
-                        val timeSincePop = elapsedMs - phaseStart
-                        val popDurationMs = minOf(phaseDurationMs * 0.35f, 450f).coerceAtLeast(1f)
-                        val popProgress = (timeSincePop / popDurationMs).coerceIn(0f, 1f)
-                        val springOvershoot = sin(popProgress * PI.toFloat()) * 0.16f
-
-                        val entryScale = if (popProgress < 1f) (popProgress + springOvershoot) else 1f
-                        val cookieScale = entryScale * exitScale
-                        val cookieAlpha = popProgress * exitAlpha
-
-                        if (cookieScale <= 0.01f || cookieAlpha <= 0.01f) {
-                            continue
-                        }
-
-                        val centerX = radius + index * stride
-                        val centerY = size.height / 2f
-
-                        matrix.reset()
-                        matrix.setScale(radius, radius)
-                        matrix.postTranslate(centerX, centerY)
-                        transformedAndroidPath.reset()
-                        baseCookiePath.transform(matrix, transformedAndroidPath)
-
-                        val composePath = transformedAndroidPath.asComposePath()
-
-                        // Spins continuously in the shared rhythm without stopping previous cookies
-                        rotate(degrees = continuousRhythmRotation, pivot = Offset(centerX, centerY)) {
-                            scale(scale = cookieScale, pivot = Offset(centerX, centerY)) {
-                                drawPath(
-                                    path = composePath,
-                                    color = color.copy(alpha = cookieAlpha)
-                                )
-                            }
-                        }
+                    listOf("\u266A", "\u266B", "\u266A").forEachIndexed { i, note ->
+                        val phase = (elapsedMs - i * 400f) / 1800f * 2f * PI.toFloat()
+                        val wave = (1f - kotlin.math.cos(phase)) / 2f
+                        paint.color = color.copy(alpha = (0.3f + 0.7f * wave) * fade).toArgb()
+                        drawContext.canvas.nativeCanvas.drawText(
+                            note,
+                            COOKIE_SIZE.toPx() / 2f + i * stride,
+                            size.height / 2f + 10.dp.toPx() + 6.dp.toPx() - 12.dp.toPx() * wave,
+                            paint
+                        )
                     }
                 }
         )
